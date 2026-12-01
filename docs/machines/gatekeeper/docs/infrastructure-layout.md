@@ -58,7 +58,6 @@ Configured/limited-use endpoints retained in nginx:
 - `staging.perdrizet.org`
 - `site-staging.perdrizet.org`
 - `code.perdrizet.org`
-- `model.perdrizet.org` (redirect to promptlyapi.com)
 
 ## Cross-machine dependencies
 

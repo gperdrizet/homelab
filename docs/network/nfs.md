@@ -1,7 +1,9 @@
 # Network file systems
 
-Audited 2026-11-18, re-verified 2026-11-20. **pyrite is the NFS server**;
-`arkk` is decommissioned.
+Audited 2026-11-18, re-verified 2026-11-20, updated 2026-12-01. **pyrite is
+the primary NFS server**; the-educator also serves its own local disks (see
+[NFS servers besides pyrite](#nfs-servers-besides-pyrite)). `arkk` is
+decommissioned.
 
 ## Exports (from `/etc/exports` on pyrite, verified 2026-11-20 — file content matches this table exactly)
 
@@ -26,10 +28,21 @@ Audited 2026-11-18, re-verified 2026-11-20. **pyrite is the NFS server**;
 
 ## Clients
 
-| Client | fstab entry | Status |
-|--------|-------------|--------|
-| hugo | `10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail` | configured; **not currently mounted** |
-| the-educator | `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail` | **mounted (ro)** — repointed from dead `10.1.10.202` to pyrite on 2026-11-20; verified up as nfs4.2 (archive data window, not boot-critical) |
+| Client | Mount | Mechanism | Status |
+|--------|-------|-----------|--------|
+| ethics-gradient | `10.1.10.200:/mnt/arkk` → `/mnt/arkk` (rw) | systemd `mnt-arkk.automount` (`TimeoutIdleSec=600`), LAN, boot-safe | **mounted (rw, nfs4.2)** — verified 2026-11-20 |
+| pyrite | `10.1.10.204:/home/siderealyear/ark` → `/mnt/ark` (rw) | systemd `mnt-ark.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — non-code backup storage |
+| ethics-gradient | `10.1.10.204:/home/siderealyear/ark` → `/mnt/ark` (rw) | systemd `mnt-ark.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — non-code backup storage |
+| hugo | `10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail` (fstab) | fstab | configured; **not currently mounted** |
+| the-educator | `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail` (fstab) | fstab | **mounted (ro)** — repointed from dead `10.1.10.202` to pyrite on 2026-11-20; verified up as nfs4.2 (archive data window, not boot-critical) |
+
+Automount pattern (boot-safe: nothing is mounted at boot; the share mounts
+on first access and unmounts after 600 s idle — a down server never blocks
+boot): `mnt-*.mount` with `Options=defaults,timeo=900,retrans=3` +
+`mnt-*.automount` with `TimeoutIdleSec=600`, both in
+`/etc/systemd/system/`, automount enabled in `multi-user.target.wants/`.
+Note: with the default `hard` mount semantics, a *first access* while the
+server is down will block until it returns.
 
 ## Fix list
 
@@ -45,9 +58,11 @@ Audited 2026-11-18, re-verified 2026-11-20. **pyrite is the NFS server**;
 `the-educator` also runs an NFS server (`nfs-server` unit, listening on
 2049): it exports its own local disks to the LAN —
 `/home/siderealyear/ark` and `/home/siderealyear/big_itch`, both
-`rw,no_root_squash,no_subtree_check,async`. No machine on the LAN currently
-mounts from it (checked 2026-11-20). Same `no_root_squash` + `async`
-caveats as the pyrite exports above apply.
+`rw,no_root_squash,no_subtree_check,async`. Since 2026-12-01, pyrite and
+ethics-gradient mount `/home/siderealyear/ark` at `/mnt/ark` via systemd
+automounts (LAN, boot-safe — see [Clients](#clients)); it serves as
+non-code backup storage. `big_itch` has no clients. Same `no_root_squash` +
+`async` caveats as the pyrite exports above apply.
 
 ## Historical
 

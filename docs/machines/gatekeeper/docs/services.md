@@ -35,7 +35,6 @@ Jitsi Meet + Forgejo sections verified live 2026-11-27.
 | feedback.perdrizet.org | `127.0.0.1:18080` | active | Feedback app |
 | admin.perdrizet.org | `127.0.0.1:8600` | active | perdrizet-admin systemd service |
 | promptlyapi.com | `127.0.0.1:8503` | active | model-gateway API; `/register` is rate-limited at nginx with a signup zone (`3r/m`, burst 2) |
-| model.perdrizet.org | redirect | active | redirects to promptlyapi.com |
 | grafana.perdrizet.org | `127.0.0.1:3000` | active | Grafana |
 | headscale.perdrizet.org | `127.0.0.1:8090` | active | Headscale API |
 | headplane.perdrizet.org | `127.0.0.1:3001` | active | Headscale UI |

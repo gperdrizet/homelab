@@ -9,7 +9,7 @@ are marked.
 
 | Service | Page | Host | Backend | Public endpoint |
 |---------|------|------|---------|-----------------|
-| Promptly API (model gateway) | [promptly-api](promptly-api.md) | gatekeeper | `127.0.0.1:8503` | promptlyapi.com, model.perdrizet.org (redirect) |
+| Promptly API (model gateway) | [promptly-api](promptly-api.md) | gatekeeper | `127.0.0.1:8503` | promptlyapi.com |
 | LogKeep | [web-apps](web-apps.md) | gatekeeper | `127.0.0.1:8000` | logkeep.perdrizet.org |
 | Bench (prod + staging) | [web-apps](web-apps.md) | gatekeeper | `127.0.0.1:8010` / `:8011` | bench.perdrizet.org (bench staging: tailnet-only `100.64.0.1:8012`) |
 | Bug Hunter (prod + staging) | [web-apps](web-apps.md) | gatekeeper | `127.0.0.1:8509` | bug-hunter.perdrizet.org |
