@@ -42,10 +42,7 @@ Prometheus/Grafana here.
 ## Operational notes
 
 - Root disk at ~91 % (≈20 GB free) — needs cleanup; docker images + models
-  live on root. (The `.steam` library is ~11 G of that; owner decision
-  2026-12-01: leave it alone.)
-- OpenVPN client is installed (`openvpn.service` active/exited) with **no
-  client configs** (`/etc/openvpn/client/` empty) — not currently used.
+  live on root. (The `.steam` library is ~11 G of that; leave it alone.)
 - No backups configured (desktop; personal data policy TBD).
 
 ## TODO
