@@ -41,12 +41,13 @@ Prometheus/Grafana here.
 
 ## Operational notes
 
-- Root disk at ~91 % (≈20 GB free) — needs cleanup; docker images + models
-  live on root. (The `.steam` library is ~11 G of that; leave it alone.)
+- Root disk at 93 % (17 GB free, 2026-12-01). The bulk is the ~111 G
+  `.steam` library (leave it alone); the rest is normal desktop footprint
+  (home ex-steam ~22 G, /usr ~22 G, /var ~5 G). `llama-cuda` model weights
+  live on `/mnt/fast_scratch/llama-models`, not on root.
 - No backups configured (desktop; personal data policy TBD).
 
 ## TODO
 
 - Rebind llama-cuda to tailnet interface.
-- Free root disk space (prune docker images, move models off root if possible).
 - Document GPU/driver + CUDA container setup.
