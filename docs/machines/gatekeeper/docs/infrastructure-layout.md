@@ -43,9 +43,11 @@ Active nginx vhost files are under `/etc/nginx/conf.d/`.
 Nginx hardening for public signup is now in place. The main config at `/etc/nginx/nginx.conf` defines a shared `signup` request-rate zone (`3r/m`), and the Promptly vhost at `/etc/nginx/conf.d/promptlyapi.conf` uses a dedicated `location = /register` block with `limit_req zone=signup burst=2;` and `limit_req_status 429;` to slow automated registration traffic before proxying to the app.
 
 Current active public endpoints include:
+- `perdrizet.org` (static site, apex; `www` 301-redirects to apex)
 - `logkeep.perdrizet.org`
 - `bench.perdrizet.org`
 - `bug-hunter.perdrizet.org`
+- `www.bug-hunter.perdrizet.org` (alias — same frontend vhost as apex)
 - `feedback.perdrizet.org`
 - `admin.perdrizet.org`
 - `promptlyapi.com`

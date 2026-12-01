@@ -50,9 +50,12 @@ The VPS host port `127.0.0.1:5432` belongs to logkeep's postgres, not bench.
   (Astro build, HTTP 200 verified 2026-11-20). `www` 301-redirects to apex.
   It does **not** redirect to logkeep (older docs claimed that).
 - `admin.perdrizet.org` → `perdrizet-admin.service` (systemd, not docker) on
-  `127.0.0.1:8600` (live: HTTP 405 on HEAD). Static staging site mirror of the
-  apex lives at `site-staging.perdrizet.org` (root `/opt/perdrizet.org-staging`,
-  also tailnet `100.64.0.1:8008`).
+  `127.0.0.1:8600` (live: HTTP 405 on HEAD). The admin agent is deployed by
+  the `deploy-staging.yml` GitHub Actions workflow (same workflow that rsyncs
+  the static site to `/opt/perdrizet.org-staging`); it also installs the venv
+  and pip deps. `site-staging.perdrizet.org` (root `/opt/perdrizet.org-staging`,
+  also tailnet `100.64.0.1:8008`, basic-auth) is the preview slot — it
+  auto-deploys on every push to `main` in the site repo.
 
 ## Staging endpoints
 

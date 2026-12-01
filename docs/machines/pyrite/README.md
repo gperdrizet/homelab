@@ -48,11 +48,17 @@ ML/AI workhorse and core services host, in the home office. Audited live
 
 ## Operational notes
 
-- Root disk is chronically tight (~93 %): prune docker images/build cache
-  regularly; models belong on `/mnt/fast_scratch`.
+- Root disk was at 93 % in early Dec 2026; the 2026-12-01 cache cleanup
+  (pip purge + HuggingFace cache moved to `/mnt/fast_scratch/hf-cache`) brought
+  it to ~74 % (109 G free). Keep models/HF caches on `/mnt/fast_scratch`.
 - `tailscale`, `caddy`, `docker`, `nvidia-persistenced`, NFS stack run as
   systemd services; `actions.runner.gperdrizet-docker-images` registers this
   host as a GitHub Actions runner for the docker-images repo.
+- `qemu`/`libvirt` are installed (libvirt 10, QEMU 8.2, virt-manager);
+  `libvirtd` is socket-activated (enabled, idle) with **no VMs defined** —
+  the toolchain is present but unused.
+- OpenVPN client is installed (`openvpn.service` active/exited) with **no
+  client configs** (`/etc/openvpn/client/` empty) — not currently used.
 
 ## Documentation map
 
