@@ -1,7 +1,7 @@
 # pyrite
 
-ML/AI workhorse and core services host, in the home office. Audited live
-2026-11-18.
+Headless ML/AI workhorse and core services host (inference/compute server),
+in the home office. Audited live 2026-11-18; headless since 2026-12.
 
 ## Hardware profile
 
@@ -65,6 +65,9 @@ ML/AI workhorse and core services host, in the home office. Audited live
 - [docs/TODO.md](docs/TODO.md): remaining platform tasks
 
 ### Workstation and media guides
+
+Desktop/OBS guides below are kept for reference — the host has been headless
+since 2026-12; the bcache and remote-dev guides remain current.
 
 - [docs/wayland-and-av.md](docs/wayland-and-av.md): Wayland, OBS, Chrome, Zoom behavior
 - [guides/obs-audio.md](guides/obs-audio.md): OBS virtual microphone, audio routing, and filter chain

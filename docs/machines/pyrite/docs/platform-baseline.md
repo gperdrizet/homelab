@@ -1,13 +1,14 @@
 # Pyrite platform baseline
 
-Canonical workstation baseline for pyrite.
+Canonical platform baseline for pyrite (headless inference/compute server
+since 2026-12).
 
 System profile:
 - Host: pyrite
 - OS: Ubuntu 24.04 LTS
-- Desktop: GNOME
-- Display stack: Wayland user sessions, X11 GDM greeter
-- GPU: NVIDIA (GTX 1070 + 2x Tesla P100)
+- Desktop: GNOME installed (gdm3 still active) but the host is headless —
+  no display, no GUI sessions; all access is SSH
+- GPU: NVIDIA (2x Tesla P100, compute-only)
 - Tailnet IP: 100.64.0.2
 
 ## Current architecture decisions
@@ -21,12 +22,12 @@ System profile:
 - JupyterLab binds to 100.64.0.2.
 - pyrite core services are consumed through gatekeeper proxying where applicable.
 
-3. Desktop session posture:
-- GDM greeter runs X11 for faster login handoff on NVIDIA.
-- User session defaults to Wayland for day-to-day desktop use.
-- Only the GTX 1070 is assigned to `seat0`. The compute-only P100s are excluded
-  via `/etc/udev/rules.d/74-drm-skip-compute-gpus.rules` so the compositor does
-  not render on GPUs reserved for inference.
+3. GPU/seat posture (headless):
+- No display attached; the P100s are the only GPUs on this box (the GTX 1070
+  was moved to ethics-gradient).
+- The P100s are excluded from the display path via
+  `/etc/udev/rules.d/74-drm-skip-compute-gpus.rules` so no compositor ever
+  renders on inference GPUs.
 
 4. Performance defaults:
 - vm.swappiness=10
@@ -64,9 +65,3 @@ Apply immediately:
 ## Core pyrite services
 
 See https://github.com/gperdrizet/homelab/blob/main/docs/machines/pyrite/services/README.md for full service inventory and external repo links.
-
-## Open follow-ups
-
-- Remove stale archived WireGuard artifacts and comments in gatekeeper nginx notes.
-- Confirm Firefox sync restoration after snap to apt migration.
-- Complete app validation matrix in wayland-and-av.md.

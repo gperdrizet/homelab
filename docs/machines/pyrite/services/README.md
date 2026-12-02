@@ -138,7 +138,6 @@ Availability note:
 
 - pyrite services are consumed privately over tailnet by gatekeeper.
 - Public TLS termination and external domain routing happen on gatekeeper nginx.
-- Legacy autossh and WireGuard tunnels are retired for pyrite service ingress.
 
 
 ## Docker images

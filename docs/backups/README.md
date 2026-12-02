@@ -15,13 +15,17 @@ multiple backend support. One tool, consistent workflow across all sources.
 
 **Primary target:** the 15 TB RAID array (formerly `arkk`, now a **local array
 on pyrite** at `/mnt/arkk`)  
-**Offsite target:** TBD; research in progress (Backblaze B2, Wasabi S3, or similar)
+**Offsite target (interim):** GitHub — every code/config repo is pushed to
+`gperdrizet/*` on GitHub, so repo-class data has an offsite copy (owner
+agreement 2026-12-01). Research still open for non-repo data (Backblaze B2,
+Wasabi S3, or similar).
 
 !!! warning "Backup topology changed"
     With the array now local to pyrite, backups of **pyrite host data** no
     longer have an independent target — a disk/fire event on pyrite takes both.
-    Offsite (restic → B2/Wasabi) is now the priority gap. Backups of
-    gatekeeper databases over the network still work as documented.
+    Offsite (restic → B2/Wasabi) remains the priority gap for non-repo data.
+    Repo-class data is covered by GitHub. Backups of gatekeeper databases over
+    the network still work as documented.
 
 ## What is actually running (verified 2026-11-19)
 
@@ -51,7 +55,7 @@ Existing backup script: `/srv/backups/backup-databases.sh` (7-day retention, syn
 | Data | Method | Frequency |
 |------|--------|-----------|
 | `~/Documents`, `~/Photos` | restic → arkk | TBD |
-| Project repos (`~/code/`) | restic → arkk | TBD |
+| Project repos (`~/code/`) | git push → GitHub | covered (offsite = GitHub) |
 | llama.cpp model weights | restic → arkk (large, infrequent) | TBD |
 
 ---

@@ -10,7 +10,7 @@ promptlyapi.com ─▶ gatekeeper nginx ─▶ model-gateway-api (:8503)
                                           ▼
                               pyrite LiteLLM router (:8502)
                               │                        │
-              docker llm-network                tailnet 100.64.0.5
+              docker llm-network                   LAN 10.1.10.51
                               ▼                        ▼
                  llama-cuda (pyrite)         llama-cuda (ethics-gradient)
                   :8080 (bridge only)          :8080 (host)
@@ -28,8 +28,12 @@ promptlyapi.com ─▶ gatekeeper nginx ─▶ model-gateway-api (:8503)
 | Qwen3.8-27B | `http://llama-cuda:8080/v1` (pyrite) |
 | Qwen3.8-Flash-Next | `http://llama-cuda:8080/v1` (pyrite) |
 | Qwen3-Coder-Next | `http://llama-cuda:8080/v1` (pyrite) |
-| Qwen3.5-4B | `http://100.64.0.5:8080/v1` (ethics-gradient) |
-| BGE-M3 (embeddings) | `http://100.64.0.5:8080/v1` (ethics-gradient) |
+| Qwen3.5-4B | `http://10.1.10.51:8080/v1` (ethics-gradient, LAN) |
+| BGE-M3 (embeddings) | `http://10.1.10.51:8080/v1` (ethics-gradient, LAN) |
+
+Remote upstreams route over the **LAN**, not the tailnet (owner decision
+2026-12-01). `10.1.10.51` is ethics-gradient's current DHCP lease — pin a
+router reservation so the address is permanent.
 
 ## llama.cpp — pyrite (main inference)
 
@@ -42,7 +46,7 @@ promptlyapi.com ─▶ gatekeeper nginx ─▶ model-gateway-api (:8503)
 - **Config:** `/opt/llama/config` (presets.ini)
 - **Models:** `/mnt/fast_scratch/llama-models`
 - **GPU:** 2× Tesla P100 16 GB
-- **Repo:** [gperdrizet/llama.cpp](https://github.com/gperdrizet/llama.cpp)
+- **Repo:** [gperdrizet/llama.cpp-server](https://github.com/gperdrizet/llama.cpp-server) (ansible deploy, single source of truth)
 
 ## llama.cpp — ethics-gradient (utility/embeddings)
 
@@ -53,8 +57,9 @@ promptlyapi.com ─▶ gatekeeper nginx ─▶ model-gateway-api (:8503)
 - Serves the light models LiteLLM splits off from pyrite (Qwen3.5-4B, BGE-M3).
 
 !!! warning "Bind scope"
-    ethics-gradient publishes `:8080` on all interfaces including LAN. If it
-    should be tailnet-only, rebind to `100.64.0.5:8080`.
+    ethics-gradient publishes `:8080` on all interfaces. The LiteLLM route is
+    LAN (`10.1.10.51`), so a tighter bind would target the LAN interface,
+    not the tailnet.
 
 ## History / drift notes
 
