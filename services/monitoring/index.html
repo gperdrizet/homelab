@@ -2261,8 +2261,10 @@ liveness probe only.</p>
 <p>Live groups: <code>logkeep_alerts</code> (app down, CPU/RAM/disk thresholds, pg
 connections), <code>container_health_alerts</code> (<strong>gatekeeper names only</strong>:
 logkeep/bench/headplane), <code>postgresql_alerts</code> (down/connections),
-<code>ssl_certificate_alerts</code> (expiry + probe failures), <code>traffic_alerts</code>, and
-<code>pyrite_storage_alerts</code> (added 2026-11-19, deliberately minimal):</p>
+<code>ssl_certificate_alerts</code> (expiry + probe failures), <code>traffic_alerts</code>,
+<code>pyrite_storage_alerts</code> (added 2026-11-19, deliberately minimal), and
+<code>rasdaemon_alerts</code> (added 2026-12-02 — pyrite MCE/EDAC hardware errors via
+rasdaemon → node_exporter textfile):</p>
 <table>
 <thead>
 <tr>
@@ -2302,6 +2304,30 @@ logkeep/bench/headplane), <code>postgresql_alerts</code> (down/connections),
 <td>critical</td>
 <td><code>smartctl_device_smart_status != 1</code> (6 h scan cadence)</td>
 <td>10 m</td>
+</tr>
+<tr>
+<td><code>RasdaemonDown</code></td>
+<td>warning</td>
+<td>rasdaemon service down (hardware-error reporting blind)</td>
+<td>15 m</td>
+</tr>
+<tr>
+<td><code>PyriteMemoryUncorrected</code></td>
+<td>critical</td>
+<td>any uncorrectable MCE recorded (DB persists across reboots)</td>
+<td>1 m</td>
+</tr>
+<tr>
+<td><code>PyriteMemoryCorrectableSpike</code></td>
+<td>warning</td>
+<td>&gt; 30 corrected MCE/h sustained</td>
+<td>1 h</td>
+</tr>
+<tr>
+<td><code>RasdaemonExporterStale</code></td>
+<td>warning</td>
+<td>textfile export &gt; 30 min old (metrics timer broken)</td>
+<td>15 m</td>
 </tr>
 </tbody>
 </table>
@@ -2351,7 +2377,7 @@ full) and ethics-gradient</strong> since before this change.</p>
 <tr>
 <td><strong>Pyrite: System Resources</strong> (uid <code>pyrite-system-resources</code>)</td>
 <td><a href="../../machines/gatekeeper/configs/monitoring/grafana-dashboards/pyrite-system-resources-dashboard.json">repo</a></td>
-<td>29 panels: CPU (usage by mode, load avg, RAM, swap), GPU (util/memory/temp/power, 2x P100 via DCGM 4.x metric names), storage (fs usage/capacity, per-device read/write rates, I/O utilization, bcache hit/free/dirty/bypass, mdadm state, S.M.A.R.T. temp + disk age). Renamed from the storage-only <code>pyrite-storage</code> dashboard 2026-11-19</td>
+<td>35 panels: CPU (usage by mode, load avg, RAM, swap), GPU (util/memory/temp/power, 2x P100 via DCGM 4.x metric names), storage (fs usage/capacity, per-device read/write rates, I/O utilization, bcache hit/free/dirty/bypass, mdadm state, S.M.A.R.T. temp + disk age), and a rasdaemon section (added 2026-12-02: service/DB stat, uncorrectable MCE total stat, MCE cumulative, per-table event totals, corrected MCE/h). Renamed from the storage-only <code>pyrite-storage</code> dashboard 2026-11-19</td>
 </tr>
 </tbody>
 </table>
@@ -2372,7 +2398,7 @@ don't chase it.</p>
 <tbody>
 <tr>
 <td><strong>Alert rules</strong></td>
-<td>Storage alerts live (2026-11-19, see above). Still no rules for: inference alive/TTFT/failure rate, GPU temp, ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the <code>user: root</code> fix, 2026-11-19.</td>
+<td>Storage alerts live (2026-11-19), rasdaemon/memory-error alerts live (2026-12-02), see above. Still no rules for: inference alive/TTFT/failure rate, GPU temp, ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the <code>user: root</code> fix, 2026-11-19.</td>
 </tr>
 <tr>
 <td><strong>Logs beyond gatekeeper</strong></td>

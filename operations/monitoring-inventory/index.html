@@ -2483,12 +2483,15 @@ timeseries; endpoint views with/without 404s → one Top API Endpoints
 - <code>postgres-main-overview.json</code> (aka "PostgreSQL: main database (pyrite)",
   uid <code>postgres-main-overview</code>)
 - <code>pyrite-system-resources-dashboard.json</code> (aka "Pyrite: System Resources
-  (CPU / RAM / GPU / Storage)", uid <code>pyrite-system-resources</code>) — 29 panels:
+  (CPU / RAM / GPU / Storage)", uid <code>pyrite-system-resources</code>) — 35 panels:
   top stats (CPU/RAM/GPU0/GPU1 util, RAID degraded, SMART, fs usage, load
   avg, SMART error logs), CPU usage by mode + load avg, memory + swap, GPU
-  util/memory/temp/power, then the original storage section (fs
+  util/memory/temp/power, the storage section (fs
   capacity, per-device read/write, I/O utilization, bcache hit/free/dirty/
-  bypass, mdadm state, S.M.A.R.T. temp + disk age). Note: DCGM metrics use the 4.x names
+  bypass, mdadm state, S.M.A.R.T. temp + disk age), and a rasdaemon section
+  added 2026-12-02 (service/DB up stats, uncorrectable MCE total stat, MCE
+  cumulative by severity, per-table event totals, corrected MCE/h).
+  Every query pinned to <code>job="node-exporter-lan",instance="100.64.0.2:9100"</code>. Note: DCGM metrics use the 4.x names
   (<code>*_UTIL_RATIO</code> 0–1, <code>*_TEMP_CELSIUS</code>, <code>*_FB_*_BYTES</code>,
   <code>DCGM_FI_DEV_BOARD_POWER_WATTS</code>) — the legacy <code>DCGM_FI_DEV_GPU_UTIL</code> /
   <code>DCGM_FI_DEV_FB_USED</code> names no longer exist.</p>
@@ -2568,10 +2571,12 @@ Prometheus (main DB, logkeep, bench).</p>
   dedicated app metrics.</p>
 <h2 id="alert-rules-srvinfraconfigsalert-rulesyml">Alert rules (<code>/srv/infra/configs/alert-rules.yml</code>)<a class="headerlink" href="#alert-rules-srvinfraconfigsalert-rulesyml" title="Permanent link">&para;</a></h2>
 <p>Live groups: <code>logkeep_alerts</code>, <code>container_health_alerts</code> (gatekeeper names
-only), <code>postgresql_alerts</code>, <code>ssl_certificate_alerts</code>, <code>traffic_alerts</code>, and
+only), <code>postgresql_alerts</code>, <code>ssl_certificate_alerts</code>, <code>traffic_alerts</code>,
 <strong><code>pyrite_storage_alerts</code></strong> (added 2026-11-19, deliberately minimal — only hard
 failure / almost-full conditions, no resync-progress or per-attribute SMART
-noise):</p>
+noise), and <strong><code>rasdaemon_alerts</code></strong> (added 2026-12-02 — pyrite MCE/EDAC
+hardware-error events via the rasdaemon → node_exporter textfile pipeline,
+plus monitoring-of-monitoring for that pipeline):</p>
 <table>
 <thead>
 <tr>
@@ -2611,6 +2616,43 @@ noise):</p>
 <td>critical</td>
 <td><code>smartctl_device_smart_status != 1</code> (6 h SMART scan cadence)</td>
 <td>10 m</td>
+</tr>
+</tbody>
+</table>
+<p><code>rasdaemon_alerts</code> (pyrite only):</p>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Severity</th>
+<th>Expression (simplified)</th>
+<th><code>for</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RasdaemonDown</code></td>
+<td>warning</td>
+<td><code>rasdaemon_service_up == 0</code> (daemon down → error reporting blind)</td>
+<td>15 m</td>
+</tr>
+<tr>
+<td><code>PyriteMemoryUncorrected</code></td>
+<td>critical</td>
+<td>any uncorrectable MCE recorded (DB persists across reboots)</td>
+<td>1 m</td>
+</tr>
+<tr>
+<td><code>PyriteMemoryCorrectableSpike</code></td>
+<td>warning</td>
+<td><code>&gt; 30</code> corrected MCE/h sustained</td>
+<td>1 h</td>
+</tr>
+<tr>
+<td><code>RasdaemonExporterStale</code></td>
+<td>warning</td>
+<td>textfile export older than 30 min (<code>rasdaemon-metrics.timer</code> broken)</td>
+<td>15 m</td>
 </tr>
 </tbody>
 </table>
