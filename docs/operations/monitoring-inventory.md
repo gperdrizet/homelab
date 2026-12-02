@@ -198,12 +198,15 @@ timeseries; endpoint views with/without 404s → one Top API Endpoints
 - `postgres-main-overview.json` (aka "PostgreSQL: main database (pyrite)",
   uid `postgres-main-overview`)
 - `pyrite-system-resources-dashboard.json` (aka "Pyrite: System Resources
-  (CPU / RAM / GPU / Storage)", uid `pyrite-system-resources`) — 29 panels:
+  (CPU / RAM / GPU / Storage)", uid `pyrite-system-resources`) — 35 panels:
   top stats (CPU/RAM/GPU0/GPU1 util, RAID degraded, SMART, fs usage, load
   avg, SMART error logs), CPU usage by mode + load avg, memory + swap, GPU
-  util/memory/temp/power, then the original storage section (fs
+  util/memory/temp/power, the storage section (fs
   capacity, per-device read/write, I/O utilization, bcache hit/free/dirty/
-  bypass, mdadm state, S.M.A.R.T. temp + disk age). Note: DCGM metrics use the 4.x names
+  bypass, mdadm state, S.M.A.R.T. temp + disk age), and a rasdaemon section
+  added 2026-12-02 (service/DB up stats, uncorrectable MCE total stat, MCE
+  cumulative by severity, per-table event totals, corrected MCE/h).
+  Every query pinned to `job="node-exporter-lan",instance="100.64.0.2:9100"`. Note: DCGM metrics use the 4.x names
   (`*_UTIL_RATIO` 0–1, `*_TEMP_CELSIUS`, `*_FB_*_BYTES`,
   `DCGM_FI_DEV_BOARD_POWER_WATTS`) — the legacy `DCGM_FI_DEV_GPU_UTIL` /
   `DCGM_FI_DEV_FB_USED` names no longer exist.
@@ -298,10 +301,12 @@ Current limitations:
 ## Alert rules (`/srv/infra/configs/alert-rules.yml`)
 
 Live groups: `logkeep_alerts`, `container_health_alerts` (gatekeeper names
-only), `postgresql_alerts`, `ssl_certificate_alerts`, `traffic_alerts`, and
+only), `postgresql_alerts`, `ssl_certificate_alerts`, `traffic_alerts`,
 **`pyrite_storage_alerts`** (added 2026-11-19, deliberately minimal — only hard
 failure / almost-full conditions, no resync-progress or per-attribute SMART
-noise):
+noise), and **`rasdaemon_alerts`** (added 2026-12-02 — pyrite MCE/EDAC
+hardware-error events via the rasdaemon → node_exporter textfile pipeline,
+plus monitoring-of-monitoring for that pipeline):
 
 | Alert | Severity | Expression (simplified) | `for` |
 |-------|----------|-------------------------|-------|
@@ -310,6 +315,15 @@ noise):
 | `RaidArrayDegraded` | critical | `node_md_degraded > 0` (member disk down) | 5 m |
 | `RaidArrayNotActive` | critical | `node_md_state{state="active"} == 0` (matters for the RAID-0 scratch array, which has no redundancy to degrade) | 5 m |
 | `DiskSmartFailed` | critical | `smartctl_device_smart_status != 1` (6 h SMART scan cadence) | 10 m |
+
+`rasdaemon_alerts` (pyrite only):
+
+| Alert | Severity | Expression (simplified) | `for` |
+|-------|----------|-------------------------|-------|
+| `RasdaemonDown` | warning | `rasdaemon_service_up == 0` (daemon down → error reporting blind) | 15 m |
+| `PyriteMemoryUncorrected` | critical | any uncorrectable MCE recorded (DB persists across reboots) | 1 m |
+| `PyriteMemoryCorrectableSpike` | warning | `> 30` corrected MCE/h sustained | 1 h |
+| `RasdaemonExporterStale` | warning | textfile export older than 30 min (`rasdaemon-metrics.timer` broken) | 15 m |
 
 Routing: critical → `email-critical` (4 h repeat), warning → `email-alerts`
 (12 h repeat), both to george@perdrizet.org. Every expression was validated

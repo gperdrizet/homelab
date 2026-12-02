@@ -57,8 +57,10 @@ liveness probe only.
 Live groups: `logkeep_alerts` (app down, CPU/RAM/disk thresholds, pg
 connections), `container_health_alerts` (**gatekeeper names only**:
 logkeep/bench/headplane), `postgresql_alerts` (down/connections),
-`ssl_certificate_alerts` (expiry + probe failures), `traffic_alerts`, and
-`pyrite_storage_alerts` (added 2026-11-19, deliberately minimal):
+`ssl_certificate_alerts` (expiry + probe failures), `traffic_alerts`,
+`pyrite_storage_alerts` (added 2026-11-19, deliberately minimal), and
+`rasdaemon_alerts` (added 2026-12-02 — pyrite MCE/EDAC hardware errors via
+rasdaemon → node_exporter textfile):
 
 | Alert | Severity | Fires when | For |
 |-------|----------|-----------|-----|
@@ -67,6 +69,10 @@ logkeep/bench/headplane), `postgresql_alerts` (down/connections),
 | `RaidArrayDegraded` | critical | `node_md_degraded > 0` (member disk down) | 5 m |
 | `RaidArrayNotActive` | critical | array not in `active` state (covers the RAID-0 scratch array, which has no redundancy to "degrade") | 5 m |
 | `DiskSmartFailed` | critical | `smartctl_device_smart_status != 1` (6 h scan cadence) | 10 m |
+| `RasdaemonDown` | warning | rasdaemon service down (hardware-error reporting blind) | 15 m |
+| `PyriteMemoryUncorrected` | critical | any uncorrectable MCE recorded (DB persists across reboots) | 1 m |
+| `PyriteMemoryCorrectableSpike` | warning | > 30 corrected MCE/h sustained | 1 h |
+| `RasdaemonExporterStale` | warning | textfile export > 30 min old (metrics timer broken) | 15 m |
 
 Anti-spam by design: only hard failure / almost-full conditions, long `for`
 windows on slow-moving metrics, and the alertmanager repeat intervals
@@ -87,7 +93,7 @@ full) and ethics-gradient** since before this change.
 | **LogKeep Production Monitoring** | [repo](../machines/gatekeeper/configs/monitoring/grafana-dashboards/logkeep-dashboard.json) | 11 panels; absorbed "LogKeep Traffic Monitoring" 2026-11-20 (all of that dashboard's panels were duplicates) — old uid `logkeep-traffic` removed |
 | **Promptly: gateway traffic** | [repo](../machines/gatekeeper/configs/monitoring/grafana-dashboards/promptly-traffic-dashboard.json) | 5 SQL panels (gateway usage DB) + 4 **live** litellm panels: requests/h, tokens/h, avg TTFT, failures (all by model) |
 | **PostgreSQL: main database (pyrite)** | [repo](../machines/gatekeeper/configs/monitoring/grafana-dashboards/postgres-main-overview.json) | migrated from the removed pyrite-local Grafana; every query pinned to `job="pyrite-postgres-exporter"` |
-| **Pyrite: System Resources** (uid `pyrite-system-resources`) | [repo](../machines/gatekeeper/configs/monitoring/grafana-dashboards/pyrite-system-resources-dashboard.json) | 29 panels: CPU (usage by mode, load avg, RAM, swap), GPU (util/memory/temp/power, 2x P100 via DCGM 4.x metric names), storage (fs usage/capacity, per-device read/write rates, I/O utilization, bcache hit/free/dirty/bypass, mdadm state, S.M.A.R.T. temp + disk age). Renamed from the storage-only `pyrite-storage` dashboard 2026-11-19 |
+| **Pyrite: System Resources** (uid `pyrite-system-resources`) | [repo](../machines/gatekeeper/configs/monitoring/grafana-dashboards/pyrite-system-resources-dashboard.json) | 35 panels: CPU (usage by mode, load avg, RAM, swap), GPU (util/memory/temp/power, 2x P100 via DCGM 4.x metric names), storage (fs usage/capacity, per-device read/write rates, I/O utilization, bcache hit/free/dirty/bypass, mdadm state, S.M.A.R.T. temp + disk age), and a rasdaemon section (added 2026-12-02: service/DB stat, uncorrectable MCE total stat, MCE cumulative, per-table event totals, corrected MCE/h). Renamed from the storage-only `pyrite-storage` dashboard 2026-11-19 |
 
 Datasources: Prometheus, Loki, PostgreSQL (→ logkeep db; the Promptly dashboard
 uses a second PG datasource pointing at the model-gateway usage db).
@@ -101,7 +107,7 @@ don't chase it.
 
 | Gap | Detail |
 |-----|--------|
-| **Alert rules** | Storage alerts live (2026-11-19, see above). Still no rules for: inference alive/TTFT/failure rate, GPU temp, ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the `user: root` fix, 2026-11-19. |
+| **Alert rules** | Storage alerts live (2026-11-19), rasdaemon/memory-error alerts live (2026-12-02), see above. Still no rules for: inference alive/TTFT/failure rate, GPU temp, ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the `user: root` fix, 2026-11-19. |
 | **Logs beyond gatekeeper** | Loki collects gatekeeper only; nothing ships from pyrite/ethics. |
 | **Minecraft (the-educator)** | TCP liveness only; host not on tailnet, no node metrics. |
 | **Backups** | No freshness check anywhere. |
