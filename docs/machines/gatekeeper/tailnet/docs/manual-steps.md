@@ -35,7 +35,7 @@ Check that nginx is running and the headscale site is active:
 ```
 sudo nginx -t
 sudo systemctl status nginx
-sudo ls -la /etc/nginx/sites-enabled/
+sudo ls -la /etc/nginx/conf.d/
 ```
 
 Check that the Let's Encrypt certificate exists:
@@ -240,7 +240,7 @@ Common causes:
   ```
   If a port is taken, edit the relevant variable in
   `scripts/install-headscale.sh` and update `/etc/headscale/config.yaml` and
-  `/etc/nginx/sites-available/headscale` to match.
+  `/etc/nginx/conf.d/headscale.conf` to match.
 - The config key `ip_prefixes` is invalid in Headscale v0.23+. The correct
   key is `prefixes` with `v4`, `v6`, and `allocation` subkeys (the install
   script handles this automatically for new installs).
@@ -272,7 +272,7 @@ port 80 to be reachable from the internet. Common causes:
   `dig headscale.perdrizet.org A +short`.
 - Port 80 is blocked by the firewall. Verify with `sudo ufw status`.
 - Another nginx config is capturing port 80 traffic before the ACME challenge
-  path. Check `/etc/nginx/sites-enabled/` for conflicting server blocks.
+  path. Check `/etc/nginx/conf.d/` for conflicting server blocks.
 
 After resolving the cause, re-run certbot manually:
 ```

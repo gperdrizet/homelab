@@ -13,5 +13,5 @@ provides the web UI.
 
 Current device table and exit-node notes: [network/tailnet.md](../network/tailnet.md).
 
-Setup scripts and historical install notes live in
+Setup scripts and install notes live in
 [machines/gatekeeper/tailnet/](../machines/gatekeeper/tailnet/README.md).

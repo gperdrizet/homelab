@@ -15,9 +15,6 @@ Deployed from the repo at **`/opt/postgreSQL-server`** on pyrite
 | pgadmin | `dpage/pgadmin4:9.19` | `100.64.0.2:8088` (tailnet only) |
 | postgres-exporter | `prometheuscommunity/postgres-exporter` | `100.64.0.2:9187` |
 
-The container was named `student-postgres` until the 2026-11-20 deployment;
-the name is historical, the role is the same.
-
 ## Public access
 
 gatekeeper nginx **stream** proxy: public `:54321` → `100.64.0.2:5432`.

@@ -60,9 +60,9 @@ All gatekeeper operational assets live in this repo:
 - Routing model: gatekeeper proxies to pyrite over Tailscale where required.
 - Developer endpoint:
   `jupyter.perdrizet.org` -> `100.64.0.2:47302`.
-- Legacy endpoint retained in nginx config:
-  `code.perdrizet.org` -> `100.64.0.2:47301` (OpenVSCode path is no longer part
-  of the active pyrite service model).
+- Inactive endpoint retained in nginx config:
+  `code.perdrizet.org` -> `100.64.0.2:47301` (nothing listens on the backend;
+  not part of the active pyrite service model).
 - Public PostgreSQL path:
   nginx TCP stream `:54321` -> `100.64.0.2:5432`
   (pyrite `postgres` container; deployment at `/opt/postgreSQL-server`).

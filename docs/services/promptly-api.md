@@ -28,10 +28,6 @@ client ─https─▶ gatekeeper nginx (promptlyapi.com)
 - `promptlyapi.com` + `www` → `127.0.0.1:8503`; `/register` rate-limited
   (signup zone `3r/m`, burst 2) against spam sign-ups.
 - Proxy read/send timeout 600 s (long generations).
-
-> The legacy `model.perdrizet.org` redirect vhost was retired 2026-12-01
-> (original pre-promptly endpoint; no DNS record, superseded by
-> `promptlyapi.com`).
 - Live config mirrored at
   [configs/nginx/conf.d/promptlyapi.conf](../machines/gatekeeper/configs/nginx/conf.d/promptlyapi.conf).
 

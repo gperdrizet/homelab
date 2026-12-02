@@ -61,9 +61,3 @@ router reservation so the address is permanent.
     LAN (`10.1.10.51`), so a tighter bind would target the LAN interface,
     not the tailnet.
 
-## History / drift notes
-
-- The old `llamacpp.service` systemd unit (binary at
-  `/opt/llama.cpp/build/bin/llama-server`, direct `:8502`) is **gone**; the
-  container + router replaced it. Older pages referencing the systemd unit or
-  batch instances on `:8503`/`:8504` are stale.

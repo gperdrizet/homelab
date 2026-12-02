@@ -27,9 +27,3 @@ Mobile/roaming: `voxxel` (Android, 100.64.0.6) joins the tailnet from wherever;
 - **Tailnet (100.64.0.0/24)** — Headscale mesh; canonical path for service
   traffic between machines. See [tailnet.md](tailnet.md).
 - **NFS** — pyrite exports the 15 TB array to LAN clients. See [nfs.md](nfs.md).
-
-## Decommissioned
-
-- `arkk` (old NAS, 10.1.10.201/.202) and its 192.168.2.0/24 direct link to
-  pyrite are **gone**. The RAID5 was moved into pyrite. Historical docs:
-  [archive/arkk](../archive/arkk/README.md).

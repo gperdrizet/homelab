@@ -2,14 +2,13 @@
 
 Audited 2026-11-18, re-verified 2026-11-20, updated 2026-12-01. **pyrite is
 the primary NFS server**; the-educator also serves its own local disks (see
-[NFS servers besides pyrite](#nfs-servers-besides-pyrite)). `arkk` is
-decommissioned.
+[NFS servers besides pyrite](#nfs-servers-besides-pyrite)).
 
 ## Exports (from `/etc/exports` on pyrite, verified 2026-11-20 — file content matches this table exactly)
 
 | Export | Clients | Options |
 |--------|---------|---------|
-| `/mnt/arkk` (15 TB RAID5, xfs — formerly arkk's array) | `10.1.10.0/24` | `rw,async,no_subtree_check,no_root_squash` |
+| `/mnt/arkk` (15 TB RAID5, xfs) | `10.1.10.0/24` | `rw,async,no_subtree_check,no_root_squash` |
 | `/mnt/fast_scratch` (2.7 TB bcache) | `10.1.10.0/24` | `rw,async,no_subtree_check,no_root_squash` |
 
 !!! warning
@@ -36,7 +35,7 @@ decommissioned.
 | pyrite | `10.1.10.204:/home/siderealyear/big_itch` → `/mnt/big_itch` (rw) | systemd `mnt-big_itch.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — verified nfs4.2 rw |
 | ethics-gradient | `10.1.10.204:/home/siderealyear/big_itch` → `/mnt/big_itch` (rw) | systemd `mnt-big_itch.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — verified nfs4.2 rw |
 | hugo | `10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail` (fstab) | fstab | configured; **not currently mounted** |
-| the-educator | `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail` (fstab) | fstab | **mounted (ro)** — repointed from dead `10.1.10.202` to pyrite on 2026-11-20; verified up as nfs4.2 (archive data window, not boot-critical) |
+| the-educator | `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail` (fstab) | fstab | **mounted (ro)** — verified up as nfs4.2 (archive data window, not boot-critical) |
 
 Automount pattern (boot-safe: nothing is mounted at boot; the share mounts
 on first access and unmounts after 600 s idle — a down server never blocks
@@ -48,12 +47,7 @@ server is down will block until it returns.
 
 ## Fix list
 
-1. ~~the-educator: replace the dead `10.1.10.202` entry~~ — **done 2026-11-20**:
-   now `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail`, mount
-   verified (nfs4.2).
-2. hugo: verify the mount actually comes up (`mount /mnt/arkk`).
-3. ~~Record `exportfs -v` output here~~ — `/etc/exports` re-read 2026-11-20 and
-   matches the table above verbatim.
+1. hugo: verify the mount actually comes up (`mount /mnt/arkk`).
 
 ## NFS servers besides pyrite
 
@@ -66,8 +60,3 @@ automounts (LAN, boot-safe — see [Clients](#clients)); it serves as
 non-code backup storage. `big_itch` has no clients. Same `no_root_squash` +
 `async` caveats as the pyrite exports above apply.
 
-## Historical
-
-arkk's bonded `lan-data` (10.1.10.202) and the pyrite direct link
-(192.168.2.0/24) documented here previously are retired with the machine — see
-[archive/arkk](../archive/arkk/README.md).

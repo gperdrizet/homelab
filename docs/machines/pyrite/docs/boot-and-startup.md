@@ -3,7 +3,7 @@
 Boot and login optimization log for pyrite.
 
 Outcome:
-- Baseline boot time improved from about 2m28s to about 40s to graphical target.
+- Baseline boot time is about 40s to graphical target.
 
 ## Startup strategy
 
@@ -42,17 +42,17 @@ Command:
 - sudo systemctl disable containerd lvm2-monitor gnome-remote-desktop apport
 
 3. Reduce snap loop mounts:
-- Migrated Firefox, Thunderbird, and Steam from snap to apt.
-- Kept only required snaps for livepatch.
+- Firefox, Thunderbird, and Steam installed from apt (not snap).
+- Only the snaps required for livepatch are kept.
 
-4. Fix NFS boot blocking:
-- Updated ark.service and big_itch.service to use network-online.target.
-- Added TimeoutStartSec to avoid long hangs when NAS is unavailable.
+4. NFS mounts don't block boot:
+- ark.service and big_itch.service use network-online.target.
+- TimeoutStartSec set so a down NFS server can't hang the boot.
 
-5. Remove legacy tunnel services from boot path:
-- wg-quick@wg0 disabled and archived.
-- dev-tunnel.service disabled.
-- logkeep-tunnel.service disabled.
+5. Tunnel services are out of the boot path (disabled):
+- wg-quick@wg0 (archived)
+- dev-tunnel.service
+- logkeep-tunnel.service
 
 6. Warm reboot reliability:
 - Kernel params in /etc/default/grub:

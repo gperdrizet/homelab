@@ -12,12 +12,6 @@ services are exposed directly from the LAN; public endpoints run on gatekeeper.
 | `voxxel` | wifi | dhcp | Android phone |
 | `gatekeeper` | — | 74.208.107.78 | public VPS, not on LAN |
 
-## Historical
-
-- `arkk` used `10.1.10.201` (lan-ssh) and `10.1.10.202` (bonded lan-data), plus
-  a `192.168.2.0/24` direct link to pyrite (`arkk-link`/`pyrite-link`). All
-  removed with the machine; see [archive/arkk](../archive/arkk/README.md).
-
 ## TODO
 
 - Confirm DHCP reservations vs statics for the-educator and hugo.

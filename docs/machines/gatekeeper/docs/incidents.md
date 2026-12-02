@@ -78,7 +78,7 @@ alerting. Add an **external** check that does not depend on gatekeeper:
 - A hosted uptime monitor (healthchecks.io, UptimeRobot, or similar) probing
   `https://perdrizet.org` and `https://headscale.perdrizet.org`, alerting to
   email/phone.
-- Or a cron probe from pyrite/arkk over the public internet.
+- Or a cron probe from pyrite over the public internet.
 
 ### 2. Pin Docker network subnets
 

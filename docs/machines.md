@@ -15,7 +15,7 @@ lives in the [service inventory](services/README.md).
 
 - Public traffic terminates on gatekeeper only.
 - pyrite services are consumed over the tailnet (`100.64.0.2`).
-- The 15 TB RAID5 formerly on `arkk` is now a local mdadm array in pyrite
+- The 15 TB RAID5 is a local mdadm array in pyrite
   (`/dev/md127` → `/mnt/arkk`) and is exported over NFS from pyrite.
 - `laptop` (offline) and `voxxel` (Android phone) are tailnet clients with no
   machine pages.

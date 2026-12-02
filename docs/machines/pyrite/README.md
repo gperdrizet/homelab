@@ -15,7 +15,7 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.
 |--------|------|-------|-------|
 | `/dev/sde2` (ext4) | 440 GB | `/` | root — **91–93 % full, watch this** |
 | `/dev/bcache0` | 2.7 TB | `/mnt/fast_scratch` | NVMe-cached scratch; llama models at `llama-models/`. See [bcache guide](guides/bcache.md) |
-| `/dev/md127` (RAID5, xfs) | 15 TB | `/mnt/arkk` | array formerly in `arkk`, now local; exported over NFS |
+| `/dev/md127` (RAID5, xfs) | 15 TB | `/mnt/arkk` | local array; exported over NFS |
 
 **OS:** Ubuntu 24.04 LTS
 
@@ -23,7 +23,7 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.
 
 - LAN: `10.1.10.200` (static)
 - Tailscale: `100.64.0.2` — canonical private service address
-- NFS **server** for `/mnt/arkk` (clients: hugo, formerly arkk-plane)
+- NFS **server** for `/mnt/arkk` (clients: ethics-gradient, the-educator, hugo)
 
 ## Role
 

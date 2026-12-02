@@ -60,7 +60,6 @@ Operational references:
 
 Operational references:
 - Compose source: `docker-compose.yml` in `/opt/postgreSQL-server` (env from the repo's `.env`, template `.env.template`)
-- Container renamed from `student-postgres` → `postgres` during the 2026-11-20 deployment; `student-postgres` is a historical name
 - PGDATA: `/mnt/fast_scratch/postgreSQL-server/data/postgres` (RAID-0 scratch)
 - Auth/TLS config: `config/pg_hba.conf`, `config/postgresql.conf` (all network paths scram-sha-256; a `0.0.0.0/0` catch-all exists intentionally so the public proxy's client addresses authenticate with passwords only)
 - Admin surface: `make help` in the repo; pgAdmin (`100.64.0.2:8088`)

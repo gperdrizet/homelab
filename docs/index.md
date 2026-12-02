@@ -17,10 +17,6 @@ platform posture only. Start with the [service inventory](services/README.md).
 | [the-educator](machines/the-educator/README.md) | Home theater PC; Minecraft server | Active (stub) |
 | [hugo](machines/hugo/README.md) | Raspberry Pi 0 W; spare | Active (stub) |
 
-`arkk` (old NAS) was decommissioned; its 15 TB RAID5 now lives in pyrite and is
-documented under [pyrite](machines/pyrite/README.md). Historical pages are in
-[archive](archive/arkk/README.md).
-
 ## Start here
 
 - **Looking for a service?** [Service inventory](services/README.md)

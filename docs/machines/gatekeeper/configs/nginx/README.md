@@ -2,26 +2,12 @@
 
 ## Directory Structure
 
-```
-/srv/infra/configs/nginx/
-└── sites-available/
-    ├── bench.perdrizet.org      # Bench application
-    ├── blue.conf                # LogKeep blue slot
-    ├── green.conf               # LogKeep green slot
-    ├── staging.conf             # LogKeep staging
-    ├── headscale                # Headscale VPN admin
-    ├── gpt.conf                 # GPT/LLM service
-    ├── matrix.perdrizet.org     # Matrix server (historical)
-    └── prism.perdrizet.org      # Prism service (historical)
-```
+Live vhosts live in `/etc/nginx/conf.d/` (one file per app/subdomain, plus
+`nginx.conf` for upstreams and the stream block). `/etc/nginx/sites-available/`
+and `sites-enabled/` are unused (empty).
 
-## Active Sites
-
-Current nginx configuration in `/etc/nginx/sites-enabled/`:
-- `bench.perdrizet.org` → http://127.0.0.1:8010
-- `gpt.conf` → (check config for upstream)
-- `headscale` → (Headscale service)
-- `staging.conf` → LogKeep staging app
+Repo mirror of the live config: [configs/nginx/](configs/nginx/)
+(`nginx.conf` + `conf.d/`).
 
 ## SSL Certificates
 
@@ -44,53 +30,38 @@ sudo certbot renew --dry-run
 
 ## Configuration Management
 
-### Current State (Phase 3)
-- **Source files**: `/srv/infra/configs/nginx/sites-available/`
-- **Active configs**: `/etc/nginx/sites-enabled/` (symlinks)
-- **System config**: `/etc/nginx/sites-available/` (current location)
-
 ### Workflow
-1. Edit configs in `/srv/infra/configs/nginx/sites-available/`
-2. Copy to `/etc/nginx/sites-available/`
-3. Create symlink in `/etc/nginx/sites-enabled/`
-4. Test: `sudo nginx -t`
-5. Reload: `sudo systemctl reload nginx`
-6. Commit changes to vps-infrastructure git repo
+1. Edit the vhost in the repo mirror (`docs/machines/gatekeeper/configs/nginx/`)
+2. Copy it to the gatekeeper: `sudo cp <file> /etc/nginx/conf.d/<file>`
+   (or edit live first, then sync the mirror back before committing)
+3. Test: `sudo nginx -t`
+4. Reload: `sudo systemctl reload nginx`
+5. Commit the mirror change to the homelab repo
 
 ### Adding a New Site
 
 ```bash
-# 1. Create config
-vim /srv/infra/configs/nginx/sites-available/example.com
-
-# 2. Copy to nginx directory
-sudo cp /srv/infra/configs/nginx/sites-available/example.com /etc/nginx/sites-available/
-
-# 3. Enable site
-sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
-
-# 4. Get SSL certificate
+# 1. Create /etc/nginx/conf.d/example.com (see template below)
+# 2. Get SSL certificate
 sudo certbot --nginx -d example.com
-
-# 5. Test and reload
+# 3. Test and reload
 sudo nginx -t && sudo systemctl reload nginx
+# 4. Mirror the new conf into the repo and commit
 ```
 
 ### Removing a Site
 
 ```bash
-# 1. Disable site
-sudo rm /etc/nginx/sites-enabled/example.com
+# 1. Remove the vhost
+sudo rm /etc/nginx/conf.d/example.com
 
-# 2. Reload nginx
-sudo systemctl reload nginx
+# 2. Test and reload
+sudo nginx -t && sudo systemctl reload nginx
 
 # 3. Revoke certificate (optional)
 sudo certbot revoke --cert-name example.com
 
-# 4. Archive config
-mv /srv/infra/configs/nginx/sites-available/example.com \
-   /srv/infra/configs/nginx/sites-available/.archived/
+# 4. Remove the conf from the repo mirror and commit
 ```
 
 ## Standard Configuration Template

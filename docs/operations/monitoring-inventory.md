@@ -75,10 +75,8 @@ All live credential values live in one file: **`/srv/infra/.env`**
   derived artifact — never hand-edit it. Repo mirror of the template:
   [configs/alertmanager.yml.template](../machines/gatekeeper/configs/alertmanager.yml.template);
   render script: [scripts/render-alertmanager.sh](../machines/gatekeeper/scripts/render-alertmanager.sh).
-- History: an older plaintext SMTP password sat inline in the live yml while
-  the `.env` SMTP keys were empty, and the repo mirrored the yml *with* the
-  dead secret (removed 2026-11-19). The IONOS app password behind the current
-  values was generated 2026-11-19 after 2FA was enabled on the IONOS account.
+- The IONOS app password behind the current values was generated 2026-11-19
+  after 2FA was enabled on the IONOS account.
 - Grafana datasources: `/srv/infra/configs/grafana-datasources.yml`
 - Grafana dashboards: `/srv/infra/configs/grafana-dashboards/`
 
@@ -205,10 +203,7 @@ timeseries; endpoint views with/without 404s → one Top API Endpoints
   avg, SMART error logs), CPU usage by mode + load avg, memory + swap, GPU
   util/memory/temp/power, then the original storage section (fs
   capacity, per-device read/write, I/O utilization, bcache hit/free/dirty/
-  bypass, mdadm state, S.M.A.R.T. temp + disk age). Renamed from the
-  storage-only dashboard 2026-11-19; all 36 expressions pre-validated live
-  before deploy; old uid `pyrite-storage` removed from Grafana (deletion
-  allowed by the file provider). Note: DCGM metrics use the 4.x names
+  bypass, mdadm state, S.M.A.R.T. temp + disk age). Note: DCGM metrics use the 4.x names
   (`*_UTIL_RATIO` 0–1, `*_TEMP_CELSIUS`, `*_FB_*_BYTES`,
   `DCGM_FI_DEV_BOARD_POWER_WATTS`) — the legacy `DCGM_FI_DEV_GPU_UTIL` /
   `DCGM_FI_DEV_FB_USED` names no longer exist.
@@ -217,8 +212,7 @@ The promptly dashboard has 9 panels:
 - 5 Postgres-backed (via the `Promptly` datasource): `Requests per hour`,
   `Tokens per hour (input + output)`, `New accounts per day`,
   `Requests today`, `New accounts today`.
-- 4 Prometheus-backed (litellm, replaced the dead llama.cpp panels
-  2026-11-19): `Inference requests per hour (by model)` (on
+- 4 Prometheus-backed (litellm): `Inference requests per hour (by model)` (on
   `litellm_deployment_total_requests_total`, label `model_group`),
   `Tokens per hour (by model)` (input + output, label `model`),
   `Time to first token (avg seconds, by model)`, `Failed inference requests
@@ -337,7 +331,3 @@ already receives.
    signal before `smart_status` flips — deliberately not added to keep the
    alert set minimal.)
 2. Ship pyrite/ethics logs to Loki if log coverage there matters.
-3. ~~Reconcile the Grafana admin password~~ — resolved 2026-11-20: the working
-   credential is `GRAFANA_ADMIN_PASSWORD` in `/srv/infra/.env` (HTTP 200 on the
-   API); the container's `GF_SECURITY_ADMIN_PASSWORD` env is a stale leftover
-   that 401s and should not be chased.

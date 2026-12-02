@@ -30,7 +30,7 @@ termination layer and reverse proxy on the VPS:
 - WebSocket upgrades are passed through so Tailscale clients can maintain
   long-lived connections.
 
-The nginx site config lives at /etc/nginx/sites-available/headscale and a copy
+The nginx site config lives at /etc/nginx/conf.d/headscale.conf and a copy
 is retained in configs/nginx-headscale.conf in this repository.
 
 ## Devices

@@ -13,8 +13,7 @@ multiple backend support. One tool, consistent workflow across all sources.
 
 ## Backup targets
 
-**Primary target:** the 15 TB RAID array (formerly `arkk`, now a **local array
-on pyrite** at `/mnt/arkk`)  
+**Primary target:** the 15 TB local RAID array on pyrite (`/mnt/arkk`)  
 **Offsite target (interim):** GitHub — every code/config repo is pushed to
 `gperdrizet/*` on GitHub, so repo-class data has an offsite copy (owner
 agreement 2026-12-01). Research still open for non-repo data (Backblaze B2,
@@ -54,16 +53,16 @@ Existing backup script: `/srv/backups/backup-databases.sh` (7-day retention, syn
 
 | Data | Method | Frequency |
 |------|--------|-----------|
-| `~/Documents`, `~/Photos` | restic → arkk | TBD |
+| `~/Documents`, `~/Photos` | restic → `/mnt/arkk` | TBD |
 | Project repos (`~/code/`) | git push → GitHub | covered (offsite = GitHub) |
-| llama.cpp model weights | restic → arkk (large, infrequent) | TBD |
+| llama.cpp model weights | restic → `/mnt/arkk` (large, infrequent) | TBD |
 
 ---
 
 ## restic quickstart (reference)
 
 ```bash
-# Initialize a new repo on arkk (run once)
+# Initialize a new repo on the pyrite array (run once)
 restic -r /mnt/arkk/backups/pyrite init
 
 # Run a backup
@@ -82,4 +81,4 @@ Passwords for restic repos are stored in Vaultwarden. See [secrets/README.md](..
 
 ## Scripts
 
-<!-- TODO: add restic wrapper scripts here once arkk is restored -->
+<!-- TODO: add restic wrapper scripts here -->

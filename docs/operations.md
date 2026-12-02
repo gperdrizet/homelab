@@ -43,8 +43,6 @@ Most day-2 questions are about a service, not a machine:
 
 ## Known open items (from the 2026-11 audit)
 
-- the-educator fstab still mounts dead arkk (no `nofail`) — see
-  [NFS fix list](network/nfs.md#fix-list).
 - pyrite root disk ~93 %; ethics-gradient root ~91 %.
 - Stale `laptop` node in Headscale.
 - Backup destinations for restic/pg dumps need re-confirmation now that the

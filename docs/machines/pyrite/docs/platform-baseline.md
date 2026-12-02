@@ -16,7 +16,6 @@ System profile:
 1. Networking and ingress:
 - Tailscale is the only tunnel fabric for pyrite service access.
 - Public ingress terminates on gatekeeper; gatekeeper proxies to pyrite over tailnet.
-- Legacy WireGuard and autossh tunnels are retired.
 
 2. Service bind posture:
 - JupyterLab binds to 100.64.0.2.

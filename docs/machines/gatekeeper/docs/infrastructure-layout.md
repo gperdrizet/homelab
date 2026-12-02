@@ -71,4 +71,3 @@ Configured/limited-use endpoints retained in nginx:
 ## Notes
 
 - This document is current-state only.
-- Historical migration phases are intentionally excluded.

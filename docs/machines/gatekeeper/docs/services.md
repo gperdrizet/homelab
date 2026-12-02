@@ -18,7 +18,7 @@ Jitsi Meet + Forgejo sections verified live 2026-11-27.
 | 80 | TCP | nginx | HTTP -> HTTPS redirects |
 | 443 | TCP | nginx | TLS termination for public domains |
 | 44441 | TCP | sshd | primary SSH listener |
-| 54321 | TCP | nginx stream proxy | public PostgreSQL proxy to `100.64.0.2:5432` (pyrite `postgres` container, formerly `student-postgres`) |
+| 54321 | TCP | nginx stream proxy | public PostgreSQL proxy to `100.64.0.2:5432` (pyrite `postgres` container) |
 | 2222 | TCP | Forgejo | git+ssh clones (container OpenSSH; `git.perdrizet.org:2222`) |
 | 10000 | UDP | Jitsi JVB | WebRTC media (`meet.perdrizet.org`; no TURN fallback) |
 
@@ -44,7 +44,7 @@ Jitsi Meet + Forgejo sections verified live 2026-11-27.
 | nixx.perdrizet.org | `100.64.0.2:8000` | configured | pyrite service currently inactive |
 | staging.perdrizet.org | `100.64.0.1:8003` | **down** | auth-gated logkeep staging; `logkeep-staging`/`logkeep-postgres-staging` containers exited since ~2026-10-30, nothing listens on `:8003` (auth returns 401, upstream would 502) |
 | site-staging.perdrizet.org | static root | configured | staging static site endpoint |
-| code.perdrizet.org | `100.64.0.2:47301` | configured | legacy OpenVSCode endpoint; not part of active pyrite service model |
+| code.perdrizet.org | `100.64.0.2:47301` | configured | inactive endpoint; not part of active pyrite service model |
 
 ## Tailnet-only HTTP listeners (nginx, `100.64.0.1`)
 

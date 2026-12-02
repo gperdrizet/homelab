@@ -67,7 +67,6 @@ nav:
   - Agent Orientation: agents.md
 
 not_in_nav: |
-  /archive/*
   /machines/gatekeeper/docs/services.md
   /machines/pyrite/services/*
   /machines/pyrite/docs/TODO.md
