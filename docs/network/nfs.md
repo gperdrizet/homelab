@@ -33,6 +33,8 @@ decommissioned.
 | ethics-gradient | `10.1.10.200:/mnt/arkk` → `/mnt/arkk` (rw) | systemd `mnt-arkk.automount` (`TimeoutIdleSec=600`), LAN, boot-safe | **mounted (rw, nfs4.2)** — verified 2026-11-20 |
 | pyrite | `10.1.10.204:/home/siderealyear/ark` → `/mnt/ark` (rw) | systemd `mnt-ark.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — non-code backup storage |
 | ethics-gradient | `10.1.10.204:/home/siderealyear/ark` → `/mnt/ark` (rw) | systemd `mnt-ark.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — non-code backup storage |
+| pyrite | `10.1.10.204:/home/siderealyear/big_itch` → `/mnt/big_itch` (rw) | systemd `mnt-big_itch.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — verified nfs4.2 rw |
+| ethics-gradient | `10.1.10.204:/home/siderealyear/big_itch` → `/mnt/big_itch` (rw) | systemd `mnt-big_itch.automount` (same pattern), LAN, boot-safe | added 2026-12-01 — verified nfs4.2 rw |
 | hugo | `10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail` (fstab) | fstab | configured; **not currently mounted** |
 | the-educator | `10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail` (fstab) | fstab | **mounted (ro)** — repointed from dead `10.1.10.202` to pyrite on 2026-11-20; verified up as nfs4.2 (archive data window, not boot-critical) |
 
