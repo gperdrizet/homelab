@@ -7,7 +7,15 @@ Live vhosts live in `/etc/nginx/conf.d/` (one file per app/subdomain, plus
 and `sites-enabled/` are unused (empty).
 
 Repo mirror of the live config: [configs/nginx/](configs/nginx/)
-(`nginx.conf` + `conf.d/`).
+(`nginx.conf` + `conf.d/`, mirrored 1:1).
+
+**LogKeep blue/green slot:** live `conf.d/logkeep.conf` is a *symlink* to
+`/etc/nginx/logkeep-configs/blue.conf` (app on `127.0.0.1:8000`); switching to
+the green slot means re-pointing the symlink at
+`logkeep-configs/green.conf` (app on `127.0.0.1:8002`), then
+`sudo nginx -t && sudo systemctl reload nginx`. The mirror stores the slot
+files under `logkeep-configs/` and `conf.d/logkeep.conf` holds the contents of
+the currently active slot (blue).
 
 ## SSL Certificates
 
