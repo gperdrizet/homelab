@@ -2090,9 +2090,9 @@
 <li>Routing model: gatekeeper proxies to pyrite over Tailscale where required.</li>
 <li>Developer endpoint:
   <code>jupyter.perdrizet.org</code> -&gt; <code>100.64.0.2:47302</code>.</li>
-<li>Legacy endpoint retained in nginx config:
-  <code>code.perdrizet.org</code> -&gt; <code>100.64.0.2:47301</code> (OpenVSCode path is no longer part
-  of the active pyrite service model).</li>
+<li>Inactive endpoint retained in nginx config:
+  <code>code.perdrizet.org</code> -&gt; <code>100.64.0.2:47301</code> (nothing listens on the backend;
+  not part of the active pyrite service model).</li>
 <li>Public PostgreSQL path:
   nginx TCP stream <code>:54321</code> -&gt; <code>100.64.0.2:5432</code>
   (pyrite <code>postgres</code> container; deployment at <code>/opt/postgreSQL-server</code>).</li>

@@ -544,17 +544,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#history" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        History
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2117,17 +2106,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#history" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        History
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2429,47 +2407,6 @@ don't chase it.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="history">History<a class="headerlink" href="#history" title="Permanent link">&para;</a></h2>
-<ul>
-<li>2026-11-19 (morning): audit wrote this page; dead <code>llamacpp-*</code> jobs found;
-  pyrite/ethics exporter sets deployed; LiteLLM Prometheus callback enabled
-  (dedicated tailnet-only metrics port 8505).</li>
-<li>2026-11-19 (evening): per owner direction — dropped the dead <code>llamacpp-*</code>
-  scrape jobs and any per-node inference scraping; <code>litellm-router</code> job is the
-  single inference target. Removed the pyrite-local prometheus/grafana silo;
-  migrated its dashboard. Promptly dashboard's 4 dead panels replaced with
-  verified litellm queries.</li>
-<li>2026-11-19 (night): discovered the pyrite smartctl exporter was blind (image
-  defaults to <code>USER=nobody</code>; device-file DAC bits aren't bypassed by
-  capabilities) — fixed with <code>user: root</code>, all 828 S.M.A.R.T. attribute series
-  now flowing. Added the <code>pyrite-storage</code> dashboard (fs capacity, per-device
-  I/O, bcache, mdadm, S.M.A.R.T.); every query validated against live central
-  Prometheus before deploy. Documented pyrite storage layout (RAID-5 <code>/mnt/arkk</code>,
-  bcache <code>md0</code>+NVMe <code>/mnt/fast_scratch</code>) in the ops inventory.</li>
-<li>2026-11-19 (later): generalized the storage dashboard to
-  <code>pyrite-system-resources</code> per owner request — 29 panels now covering CPU
-  (usage by mode, load, RAM, swap), GPU (2x P100: util/memory/temp/power via
-  DCGM 4.x metric names), and the original storage section. All 36 expressions
-  pre-validated against live central Prometheus; old uid <code>pyrite-storage</code>
-  deleted from Grafana on file removal. Also found the dcgm-exporter is
-  healthy — the earlier "no GPU metrics" impression came from querying legacy
-  3.x metric names (<code>DCGM_FI_DEV_GPU_UTIL</code> etc.) that no longer exist in
-  dcgm-exporter 4.x.</li>
-<li>2026-11-19 (SMTP fix): email alerts had been silently failing since at
-  least 2026-11-16 — IONOS started rejecting the inline SMTP password (535
-  on every attempt) after 2FA was enabled on the IONOS account. Owner
-  generated an app password. Consolidated credential storage: all live
-  values now live only in host <code>/srv/infra/.env</code> (<code>chmod 600</code>); the
-  plaintext inline value in <code>alertmanager.yml</code> and the repo's
-  secret-bearing mirror of it were removed (the mirror had held the old
-  password since the docs migration). Because the distroless alertmanager
-  image and its config parser do not expand <code>$VAR</code>, the live yml is now a
-  <strong>rendered artifact</strong>: <code>scripts/render-alertmanager.sh</code> (envsubst) bakes
-  values from <code>.env</code> into the mounted file, which the container hot-reloads.
-  Verified end-to-end: raw STARTTLS login succeeded with the <code>.env</code>
-  credential, and a test alert through the Alertmanager API delivered with
-  no 535s in the logs.</li>
-</ul>
 
 
 

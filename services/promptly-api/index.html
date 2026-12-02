@@ -2144,9 +2144,6 @@ delegated to pyrite over the tailnet.</p>
 <ul>
 <li><code>promptlyapi.com</code> + <code>www</code> → <code>127.0.0.1:8503</code>; <code>/register</code> rate-limited
   (signup zone <code>3r/m</code>, burst 2) against spam sign-ups.</li>
-<li><code>model.perdrizet.org</code> → <strong>301 redirect</strong> to <code>promptlyapi.com</code>
-  (<code>conf.d/model.conf</code>, verified live 2026-11-20 — an older note called it a
-  second proxy alias; the config is a plain redirect).</li>
 <li>Proxy read/send timeout 600 s (long generations).</li>
 <li>Live config mirrored at
   <a href="../../machines/gatekeeper/configs/nginx/conf.d/promptlyapi.conf">configs/nginx/conf.d/promptlyapi.conf</a>.</li>

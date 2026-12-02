@@ -2049,15 +2049,18 @@
 multiple backend support. One tool, consistent workflow across all sources.</p>
 <hr />
 <h2 id="backup-targets">Backup targets<a class="headerlink" href="#backup-targets" title="Permanent link">&para;</a></h2>
-<p><strong>Primary target:</strong> the 15 TB RAID array (formerly <code>arkk</code>, now a <strong>local array
-on pyrite</strong> at <code>/mnt/arkk</code>)<br />
-<strong>Offsite target:</strong> TBD; research in progress (Backblaze B2, Wasabi S3, or similar)</p>
+<p><strong>Primary target:</strong> the 15 TB local RAID array on pyrite (<code>/mnt/arkk</code>)<br />
+<strong>Offsite target (interim):</strong> GitHub — every code/config repo is pushed to
+<code>gperdrizet/*</code> on GitHub, so repo-class data has an offsite copy (owner
+agreement 2026-12-01). Research still open for non-repo data (Backblaze B2,
+Wasabi S3, or similar).</p>
 <div class="admonition warning">
 <p class="admonition-title">Backup topology changed</p>
 <p>With the array now local to pyrite, backups of <strong>pyrite host data</strong> no
 longer have an independent target — a disk/fire event on pyrite takes both.
-Offsite (restic → B2/Wasabi) is now the priority gap. Backups of
-gatekeeper databases over the network still work as documented.</p>
+Offsite (restic → B2/Wasabi) remains the priority gap for non-repo data.
+Repo-class data is covered by GitHub. Backups of gatekeeper databases over
+the network still work as documented.</p>
 </div>
 <h2 id="what-is-actually-running-verified-2026-11-19">What is actually running (verified 2026-11-19)<a class="headerlink" href="#what-is-actually-running-verified-2026-11-19" title="Permanent link">&para;</a></h2>
 <table>
@@ -2133,24 +2136,24 @@ gatekeeper databases over the network still work as documented.</p>
 <tbody>
 <tr>
 <td><code>~/Documents</code>, <code>~/Photos</code></td>
-<td>restic → arkk</td>
+<td>restic → <code>/mnt/arkk</code></td>
 <td>TBD</td>
 </tr>
 <tr>
 <td>Project repos (<code>~/code/</code>)</td>
-<td>restic → arkk</td>
-<td>TBD</td>
+<td>git push → GitHub</td>
+<td>covered (offsite = GitHub)</td>
 </tr>
 <tr>
 <td>llama.cpp model weights</td>
-<td>restic → arkk (large, infrequent)</td>
+<td>restic → <code>/mnt/arkk</code> (large, infrequent)</td>
 <td>TBD</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="restic-quickstart-reference">restic quickstart (reference)<a class="headerlink" href="#restic-quickstart-reference" title="Permanent link">&para;</a></h2>
-<pre><code class="language-bash"># Initialize a new repo on arkk (run once)
+<pre><code class="language-bash"># Initialize a new repo on the pyrite array (run once)
 restic -r /mnt/arkk/backups/pyrite init
 
 # Run a backup
@@ -2165,7 +2168,7 @@ restic -r /mnt/arkk/backups/pyrite restore latest --target /tmp/restore
 <p>Passwords for restic repos are stored in Vaultwarden. See <a href="../secrets/">secrets/README.md</a>.</p>
 <hr />
 <h2 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h2>
-<!-- TODO: add restic wrapper scripts here once arkk is restored -->
+<!-- TODO: add restic wrapper scripts here -->
 
 
 

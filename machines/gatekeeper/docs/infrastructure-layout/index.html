@@ -2222,9 +2222,11 @@
 <p>Active nginx vhost files are under <code>/etc/nginx/conf.d/</code>.</p>
 <p>Nginx hardening for public signup is now in place. The main config at <code>/etc/nginx/nginx.conf</code> defines a shared <code>signup</code> request-rate zone (<code>3r/m</code>), and the Promptly vhost at <code>/etc/nginx/conf.d/promptlyapi.conf</code> uses a dedicated <code>location = /register</code> block with <code>limit_req zone=signup burst=2;</code> and <code>limit_req_status 429;</code> to slow automated registration traffic before proxying to the app.</p>
 <p>Current active public endpoints include:
+- <code>perdrizet.org</code> (static site, apex; <code>www</code> 301-redirects to apex)
 - <code>logkeep.perdrizet.org</code>
 - <code>bench.perdrizet.org</code>
 - <code>bug-hunter.perdrizet.org</code>
+- <code>www.bug-hunter.perdrizet.org</code> (alias — same frontend vhost as apex)
 - <code>feedback.perdrizet.org</code>
 - <code>admin.perdrizet.org</code>
 - <code>promptlyapi.com</code>
@@ -2235,8 +2237,7 @@
 <p>Configured/limited-use endpoints retained in nginx:
 - <code>staging.perdrizet.org</code>
 - <code>site-staging.perdrizet.org</code>
-- <code>code.perdrizet.org</code>
-- <code>model.perdrizet.org</code> (redirect to promptlyapi.com)</p>
+- <code>code.perdrizet.org</code></p>
 <h2 id="cross-machine-dependencies">Cross-machine dependencies<a class="headerlink" href="#cross-machine-dependencies" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Jupyter backend on pyrite: <code>100.64.0.2:47302</code></li>
@@ -2247,7 +2248,6 @@
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>This document is current-state only.</li>
-<li>Historical migration phases are intentionally excluded.</li>
 </ul>
 
 

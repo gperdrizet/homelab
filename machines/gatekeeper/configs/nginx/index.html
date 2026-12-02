@@ -1889,17 +1889,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#active-sites" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Sites
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#ssl-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1938,17 +1927,6 @@
   
     <nav class="md-nav" aria-label="Configuration Management">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#current-state-phase-3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Current State (Phase 3)
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#workflow" class="md-nav__link">
@@ -2163,17 +2141,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#active-sites" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Sites
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#ssl-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2212,17 +2179,6 @@
   
     <nav class="md-nav" aria-label="Configuration Management">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#current-state-phase-3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Current State (Phase 3)
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#workflow" class="md-nav__link">
@@ -2350,23 +2306,18 @@
 
 <h1 id="nginx-configuration-management">Nginx Configuration Management<a class="headerlink" href="#nginx-configuration-management" title="Permanent link">&para;</a></h1>
 <h2 id="directory-structure">Directory Structure<a class="headerlink" href="#directory-structure" title="Permanent link">&para;</a></h2>
-<pre><code>/srv/infra/configs/nginx/
-└── sites-available/
-    ├── bench.perdrizet.org      # Bench application
-    ├── blue.conf                # LogKeep blue slot
-    ├── green.conf               # LogKeep green slot
-    ├── staging.conf             # LogKeep staging
-    ├── headscale                # Headscale VPN admin
-    ├── gpt.conf                 # GPT/LLM service
-    ├── matrix.perdrizet.org     # Matrix server (historical)
-    └── prism.perdrizet.org      # Prism service (historical)
-</code></pre>
-<h2 id="active-sites">Active Sites<a class="headerlink" href="#active-sites" title="Permanent link">&para;</a></h2>
-<p>Current nginx configuration in <code>/etc/nginx/sites-enabled/</code>:
-- <code>bench.perdrizet.org</code> → http://127.0.0.1:8010
-- <code>gpt.conf</code> → (check config for upstream)
-- <code>headscale</code> → (Headscale service)
-- <code>staging.conf</code> → LogKeep staging app</p>
+<p>Live vhosts live in <code>/etc/nginx/conf.d/</code> (one file per app/subdomain, plus
+<code>nginx.conf</code> for upstreams and the stream block). <code>/etc/nginx/sites-available/</code>
+and <code>sites-enabled/</code> are unused (empty).</p>
+<p>Repo mirror of the live config: <a href="configs/nginx/">configs/nginx/</a>
+(<code>nginx.conf</code> + <code>conf.d/</code>, mirrored 1:1).</p>
+<p><strong>LogKeep blue/green slot:</strong> live <code>conf.d/logkeep.conf</code> is a <em>symlink</em> to
+<code>/etc/nginx/logkeep-configs/blue.conf</code> (app on <code>127.0.0.1:8000</code>); switching to
+the green slot means re-pointing the symlink at
+<code>logkeep-configs/green.conf</code> (app on <code>127.0.0.1:8002</code>), then
+<code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>. The mirror stores the slot
+files under <code>logkeep-configs/</code> and <code>conf.d/logkeep.conf</code> holds the contents of
+the currently active slot (blue).</p>
 <h2 id="ssl-certificates">SSL Certificates<a class="headerlink" href="#ssl-certificates" title="Permanent link">&para;</a></h2>
 <p>Managed by <strong>Let's Encrypt</strong> via certbot:
 - Auto-renewal enabled via systemd timer
@@ -2383,50 +2334,34 @@ sudo certbot renew
 sudo certbot renew --dry-run
 </code></pre>
 <h2 id="configuration-management">Configuration Management<a class="headerlink" href="#configuration-management" title="Permanent link">&para;</a></h2>
-<h3 id="current-state-phase-3">Current State (Phase 3)<a class="headerlink" href="#current-state-phase-3" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Source files</strong>: <code>/srv/infra/configs/nginx/sites-available/</code></li>
-<li><strong>Active configs</strong>: <code>/etc/nginx/sites-enabled/</code> (symlinks)</li>
-<li><strong>System config</strong>: <code>/etc/nginx/sites-available/</code> (current location)</li>
-</ul>
 <h3 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Edit configs in <code>/srv/infra/configs/nginx/sites-available/</code></li>
-<li>Copy to <code>/etc/nginx/sites-available/</code></li>
-<li>Create symlink in <code>/etc/nginx/sites-enabled/</code></li>
+<li>Edit the vhost in the repo mirror (<code>docs/machines/gatekeeper/configs/nginx/</code>)</li>
+<li>Copy it to the gatekeeper: <code>sudo cp &lt;file&gt; /etc/nginx/conf.d/&lt;file&gt;</code>
+   (or edit live first, then sync the mirror back before committing)</li>
 <li>Test: <code>sudo nginx -t</code></li>
 <li>Reload: <code>sudo systemctl reload nginx</code></li>
-<li>Commit changes to vps-infrastructure git repo</li>
+<li>Commit the mirror change to the homelab repo</li>
 </ol>
 <h3 id="adding-a-new-site">Adding a New Site<a class="headerlink" href="#adding-a-new-site" title="Permanent link">&para;</a></h3>
-<pre><code class="language-bash"># 1. Create config
-vim /srv/infra/configs/nginx/sites-available/example.com
-
-# 2. Copy to nginx directory
-sudo cp /srv/infra/configs/nginx/sites-available/example.com /etc/nginx/sites-available/
-
-# 3. Enable site
-sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
-
-# 4. Get SSL certificate
+<pre><code class="language-bash"># 1. Create /etc/nginx/conf.d/example.com (see template below)
+# 2. Get SSL certificate
 sudo certbot --nginx -d example.com
-
-# 5. Test and reload
+# 3. Test and reload
 sudo nginx -t &amp;&amp; sudo systemctl reload nginx
+# 4. Mirror the new conf into the repo and commit
 </code></pre>
 <h3 id="removing-a-site">Removing a Site<a class="headerlink" href="#removing-a-site" title="Permanent link">&para;</a></h3>
-<pre><code class="language-bash"># 1. Disable site
-sudo rm /etc/nginx/sites-enabled/example.com
+<pre><code class="language-bash"># 1. Remove the vhost
+sudo rm /etc/nginx/conf.d/example.com
 
-# 2. Reload nginx
-sudo systemctl reload nginx
+# 2. Test and reload
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx
 
 # 3. Revoke certificate (optional)
 sudo certbot revoke --cert-name example.com
 
-# 4. Archive config
-mv /srv/infra/configs/nginx/sites-available/example.com \
-   /srv/infra/configs/nginx/sites-available/.archived/
+# 4. Remove the conf from the repo mirror and commit
 </code></pre>
 <h2 id="standard-configuration-template">Standard Configuration Template<a class="headerlink" href="#standard-configuration-template" title="Permanent link">&para;</a></h2>
 <pre><code class="language-nginx">server {

@@ -1612,17 +1612,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#historical" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Historical
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2095,17 +2084,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#historical" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Historical
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2127,8 +2105,9 @@
 
 
 <h1 id="network-file-systems">Network file systems<a class="headerlink" href="#network-file-systems" title="Permanent link">&para;</a></h1>
-<p>Audited 2026-11-18, re-verified 2026-11-20. <strong>pyrite is the NFS server</strong>;
-<code>arkk</code> is decommissioned.</p>
+<p>Audited 2026-11-18, re-verified 2026-11-20, updated 2026-12-01. <strong>pyrite is
+the primary NFS server</strong>; the-educator also serves its own local disks (see
+<a href="#nfs-servers-besides-pyrite">NFS servers besides pyrite</a>).</p>
 <h2 id="exports-from-etcexports-on-pyrite-verified-2026-11-20-file-content-matches-this-table-exactly">Exports (from <code>/etc/exports</code> on pyrite, verified 2026-11-20 — file content matches this table exactly)<a class="headerlink" href="#exports-from-etcexports-on-pyrite-verified-2026-11-20-file-content-matches-this-table-exactly" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2140,7 +2119,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>/mnt/arkk</code> (15 TB RAID5, xfs — formerly arkk's array)</td>
+<td><code>/mnt/arkk</code> (15 TB RAID5, xfs)</td>
 <td><code>10.1.10.0/24</code></td>
 <td><code>rw,async,no_subtree_check,no_root_squash</code></td>
 </tr>
@@ -2194,43 +2173,76 @@ broader than intended.</p>
 <thead>
 <tr>
 <th>Client</th>
-<th>fstab entry</th>
+<th>Mount</th>
+<th>Mechanism</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>ethics-gradient</td>
+<td><code>10.1.10.200:/mnt/arkk</code> → <code>/mnt/arkk</code> (rw)</td>
+<td>systemd <code>mnt-arkk.automount</code> (<code>TimeoutIdleSec=600</code>), LAN, boot-safe</td>
+<td><strong>mounted (rw, nfs4.2)</strong> — verified 2026-11-20</td>
+</tr>
+<tr>
+<td>pyrite</td>
+<td><code>10.1.10.204:/home/siderealyear/ark</code> → <code>/mnt/ark</code> (rw)</td>
+<td>systemd <code>mnt-ark.automount</code> (same pattern), LAN, boot-safe</td>
+<td>added 2026-12-01 — non-code backup storage</td>
+</tr>
+<tr>
+<td>ethics-gradient</td>
+<td><code>10.1.10.204:/home/siderealyear/ark</code> → <code>/mnt/ark</code> (rw)</td>
+<td>systemd <code>mnt-ark.automount</code> (same pattern), LAN, boot-safe</td>
+<td>added 2026-12-01 — non-code backup storage</td>
+</tr>
+<tr>
+<td>pyrite</td>
+<td><code>10.1.10.204:/home/siderealyear/big_itch</code> → <code>/mnt/big_itch</code> (rw)</td>
+<td>systemd <code>mnt-big_itch.automount</code> (same pattern), LAN, boot-safe</td>
+<td>added 2026-12-01 — verified nfs4.2 rw</td>
+</tr>
+<tr>
+<td>ethics-gradient</td>
+<td><code>10.1.10.204:/home/siderealyear/big_itch</code> → <code>/mnt/big_itch</code> (rw)</td>
+<td>systemd <code>mnt-big_itch.automount</code> (same pattern), LAN, boot-safe</td>
+<td>added 2026-12-01 — verified nfs4.2 rw</td>
+</tr>
+<tr>
 <td>hugo</td>
-<td><code>10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail</code></td>
+<td><code>10.1.10.200:/mnt/arkk /mnt/arkk nfs rw,hard,sync,noatime,nofail</code> (fstab)</td>
+<td>fstab</td>
 <td>configured; <strong>not currently mounted</strong></td>
 </tr>
 <tr>
 <td>the-educator</td>
-<td><code>10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail</code></td>
-<td><strong>mounted (ro)</strong> — repointed from dead <code>10.1.10.202</code> to pyrite on 2026-11-20; verified up as nfs4.2 (archive data window, not boot-critical)</td>
+<td><code>10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail</code> (fstab)</td>
+<td>fstab</td>
+<td><strong>mounted (ro)</strong> — verified up as nfs4.2 (archive data window, not boot-critical)</td>
 </tr>
 </tbody>
 </table>
+<p>Automount pattern (boot-safe: nothing is mounted at boot; the share mounts
+on first access and unmounts after 600 s idle — a down server never blocks
+boot): <code>mnt-*.mount</code> with <code>Options=defaults,timeo=900,retrans=3</code> +
+<code>mnt-*.automount</code> with <code>TimeoutIdleSec=600</code>, both in
+<code>/etc/systemd/system/</code>, automount enabled in <code>multi-user.target.wants/</code>.
+Note: with the default <code>hard</code> mount semantics, a <em>first access</em> while the
+server is down will block until it returns.</p>
 <h2 id="fix-list">Fix list<a class="headerlink" href="#fix-list" title="Permanent link">&para;</a></h2>
 <ol>
-<li>~~the-educator: replace the dead <code>10.1.10.202</code> entry~~ — <strong>done 2026-11-20</strong>:
-   now <code>10.1.10.200:/mnt/arkk /home/siderealyear/arkk nfs ro,nofail</code>, mount
-   verified (nfs4.2).</li>
 <li>hugo: verify the mount actually comes up (<code>mount /mnt/arkk</code>).</li>
-<li>~~Record <code>exportfs -v</code> output here~~ — <code>/etc/exports</code> re-read 2026-11-20 and
-   matches the table above verbatim.</li>
 </ol>
 <h2 id="nfs-servers-besides-pyrite">NFS servers besides pyrite<a class="headerlink" href="#nfs-servers-besides-pyrite" title="Permanent link">&para;</a></h2>
 <p><code>the-educator</code> also runs an NFS server (<code>nfs-server</code> unit, listening on
 2049): it exports its own local disks to the LAN —
 <code>/home/siderealyear/ark</code> and <code>/home/siderealyear/big_itch</code>, both
-<code>rw,no_root_squash,no_subtree_check,async</code>. No machine on the LAN currently
-mounts from it (checked 2026-11-20). Same <code>no_root_squash</code> + <code>async</code>
-caveats as the pyrite exports above apply.</p>
-<h2 id="historical">Historical<a class="headerlink" href="#historical" title="Permanent link">&para;</a></h2>
-<p>arkk's bonded <code>lan-data</code> (10.1.10.202) and the pyrite direct link
-(192.168.2.0/24) documented here previously are retired with the machine — see
-<a href="../../archive/arkk/">archive/arkk</a>.</p>
+<code>rw,no_root_squash,no_subtree_check,async</code>. Since 2026-12-01, pyrite and
+ethics-gradient mount <code>/home/siderealyear/ark</code> at <code>/mnt/ark</code> via systemd
+automounts (LAN, boot-safe — see <a href="#clients">Clients</a>); it serves as
+non-code backup storage. <code>big_itch</code> has no clients. Same <code>no_root_squash</code> +
+<code>async</code> caveats as the pyrite exports above apply.</p>
 
 
 

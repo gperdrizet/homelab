@@ -466,17 +466,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#history-drift-notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        History / drift notes
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2073,17 +2062,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#history-drift-notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        History / drift notes
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2112,7 +2090,7 @@
                                           ▼
                               pyrite LiteLLM router (:8502)
                               │                        │
-              docker llm-network                tailnet 100.64.0.5
+              docker llm-network                   LAN 10.1.10.51
                               ▼                        ▼
                  llama-cuda (pyrite)         llama-cuda (ethics-gradient)
                   :8080 (bridge only)          :8080 (host)
@@ -2146,14 +2124,17 @@
 </tr>
 <tr>
 <td>Qwen3.5-4B</td>
-<td><code>http://100.64.0.5:8080/v1</code> (ethics-gradient)</td>
+<td><code>http://10.1.10.51:8080/v1</code> (ethics-gradient, LAN)</td>
 </tr>
 <tr>
 <td>BGE-M3 (embeddings)</td>
-<td><code>http://100.64.0.5:8080/v1</code> (ethics-gradient)</td>
+<td><code>http://10.1.10.51:8080/v1</code> (ethics-gradient, LAN)</td>
 </tr>
 </tbody>
 </table>
+<p>Remote upstreams route over the <strong>LAN</strong>, not the tailnet (owner decision
+2026-12-01). <code>10.1.10.51</code> is ethics-gradient's current DHCP lease — pin a
+router reservation so the address is permanent.</p>
 <h2 id="llamacpp-pyrite-main-inference">llama.cpp — pyrite (main inference)<a class="headerlink" href="#llamacpp-pyrite-main-inference" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Container:</strong> <code>llama-cuda</code> (<code>ghcr.io/ggml-org/llama.cpp:server-cuda</code>)</li>
@@ -2165,7 +2146,7 @@
 <li><strong>Config:</strong> <code>/opt/llama/config</code> (presets.ini)</li>
 <li><strong>Models:</strong> <code>/mnt/fast_scratch/llama-models</code></li>
 <li><strong>GPU:</strong> 2× Tesla P100 16 GB</li>
-<li><strong>Repo:</strong> <a href="https://github.com/gperdrizet/llama.cpp">gperdrizet/llama.cpp</a></li>
+<li><strong>Repo:</strong> <a href="https://github.com/gperdrizet/llama.cpp-server">gperdrizet/llama.cpp-server</a> (ansible deploy, single source of truth)</li>
 </ul>
 <h2 id="llamacpp-ethics-gradient-utilityembeddings">llama.cpp — ethics-gradient (utility/embeddings)<a class="headerlink" href="#llamacpp-ethics-gradient-utilityembeddings" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2177,16 +2158,10 @@
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Bind scope</p>
-<p>ethics-gradient publishes <code>:8080</code> on all interfaces including LAN. If it
-should be tailnet-only, rebind to <code>100.64.0.5:8080</code>.</p>
+<p>ethics-gradient publishes <code>:8080</code> on all interfaces. The LiteLLM route is
+LAN (<code>10.1.10.51</code>), so a tighter bind would target the LAN interface,
+not the tailnet.</p>
 </div>
-<h2 id="history-drift-notes">History / drift notes<a class="headerlink" href="#history-drift-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The old <code>llamacpp.service</code> systemd unit (binary at
-  <code>/opt/llama.cpp/build/bin/llama-server</code>, direct <code>:8502</code>) is <strong>gone</strong>; the
-  container + router replaced it. Older pages referencing the systemd unit or
-  batch instances on <code>:8503</code>/<code>:8504</code> are stale.</li>
-</ul>
 
 
 

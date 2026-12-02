@@ -2246,9 +2246,12 @@ mirrored under
   (Astro build, HTTP 200 verified 2026-11-20). <code>www</code> 301-redirects to apex.
   It does <strong>not</strong> redirect to logkeep (older docs claimed that).</li>
 <li><code>admin.perdrizet.org</code> → <code>perdrizet-admin.service</code> (systemd, not docker) on
-  <code>127.0.0.1:8600</code> (live: HTTP 405 on HEAD). Static staging site mirror of the
-  apex lives at <code>site-staging.perdrizet.org</code> (root <code>/opt/perdrizet.org-staging</code>,
-  also tailnet <code>100.64.0.1:8008</code>).</li>
+  <code>127.0.0.1:8600</code> (live: HTTP 405 on HEAD). The admin agent is deployed by
+  the <code>deploy-staging.yml</code> GitHub Actions workflow (same workflow that rsyncs
+  the static site to <code>/opt/perdrizet.org-staging</code>); it also installs the venv
+  and pip deps. <code>site-staging.perdrizet.org</code> (root <code>/opt/perdrizet.org-staging</code>,
+  also tailnet <code>100.64.0.1:8008</code>, basic-auth) is the preview slot — it
+  auto-deploys on every push to <code>main</code> in the site repo.</li>
 </ul>
 <h2 id="staging-endpoints">Staging endpoints<a class="headerlink" href="#staging-endpoints" title="Permanent link">&para;</a></h2>
 <ul>

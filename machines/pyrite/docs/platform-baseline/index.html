@@ -1018,17 +1018,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#open-follow-ups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open follow-ups
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2053,17 +2042,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#open-follow-ups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open follow-ups
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2085,21 +2063,21 @@
 
 
 <h1 id="pyrite-platform-baseline">Pyrite platform baseline<a class="headerlink" href="#pyrite-platform-baseline" title="Permanent link">&para;</a></h1>
-<p>Canonical workstation baseline for pyrite.</p>
+<p>Canonical platform baseline for pyrite (headless inference/compute server
+since 2026-12).</p>
 <p>System profile:
 - Host: pyrite
 - OS: Ubuntu 24.04 LTS
-- Desktop: GNOME
-- Display stack: Wayland user sessions, X11 GDM greeter
-- GPU: NVIDIA (GTX 1070 + 2x Tesla P100)
+- Desktop: GNOME installed (gdm3 still active) but the host is headless —
+  no display, no GUI sessions; all access is SSH
+- GPU: NVIDIA (2x Tesla P100, compute-only)
 - Tailnet IP: 100.64.0.2</p>
 <h2 id="current-architecture-decisions">Current architecture decisions<a class="headerlink" href="#current-architecture-decisions" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Networking and ingress:</li>
 <li>Tailscale is the only tunnel fabric for pyrite service access.</li>
-<li>Public ingress terminates on gatekeeper; gatekeeper proxies to pyrite over tailnet.</li>
 <li>
-<p>Legacy WireGuard and autossh tunnels are retired.</p>
+<p>Public ingress terminates on gatekeeper; gatekeeper proxies to pyrite over tailnet.</p>
 </li>
 <li>
 <p>Service bind posture:</p>
@@ -2109,14 +2087,14 @@
 <p>pyrite core services are consumed through gatekeeper proxying where applicable.</p>
 </li>
 <li>
-<p>Desktop session posture:</p>
+<p>GPU/seat posture (headless):</p>
 </li>
-<li>GDM greeter runs X11 for faster login handoff on NVIDIA.</li>
-<li>User session defaults to Wayland for day-to-day desktop use.</li>
+<li>No display attached; the P100s are the only GPUs on this box (the GTX 1070
+  was moved to ethics-gradient).</li>
 <li>
-<p>Only the GTX 1070 is assigned to <code>seat0</code>. The compute-only P100s are excluded
-  via <code>/etc/udev/rules.d/74-drm-skip-compute-gpus.rules</code> so the compositor does
-  not render on GPUs reserved for inference.</p>
+<p>The P100s are excluded from the display path via
+  <code>/etc/udev/rules.d/74-drm-skip-compute-gpus.rules</code> so no compositor ever
+  renders on inference GPUs.</p>
 </li>
 <li>
 <p>Performance defaults:</p>
@@ -2147,12 +2125,6 @@
 - sudo systemd-tmpfiles --create /etc/tmpfiles.d/gdm-greeter-x11.conf</p>
 <h2 id="core-pyrite-services">Core pyrite services<a class="headerlink" href="#core-pyrite-services" title="Permanent link">&para;</a></h2>
 <p>See https://github.com/gperdrizet/homelab/blob/main/docs/machines/pyrite/services/README.md for full service inventory and external repo links.</p>
-<h2 id="open-follow-ups">Open follow-ups<a class="headerlink" href="#open-follow-ups" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Remove stale archived WireGuard artifacts and comments in gatekeeper nginx notes.</li>
-<li>Confirm Firefox sync restoration after snap to apt migration.</li>
-<li>Complete app validation matrix in wayland-and-av.md.</li>
-</ul>
 
 
 

@@ -2078,7 +2078,6 @@ current homelab deployment path and operational dependencies.</p>
 <strong>Used by:</strong> external clients connecting to pyrite's database over the internet; the main multi-tenant DB with per-student databases and roles</p>
 <p>Operational references:
 - Compose source: <code>docker-compose.yml</code> in <code>/opt/postgreSQL-server</code> (env from the repo's <code>.env</code>, template <code>.env.template</code>)
-- Container renamed from <code>student-postgres</code> → <code>postgres</code> during the 2026-11-20 deployment; <code>student-postgres</code> is a historical name
 - PGDATA: <code>/mnt/fast_scratch/postgreSQL-server/data/postgres</code> (RAID-0 scratch)
 - Auth/TLS config: <code>config/pg_hba.conf</code>, <code>config/postgresql.conf</code> (all network paths scram-sha-256; a <code>0.0.0.0/0</code> catch-all exists intentionally so the public proxy's client addresses authenticate with passwords only)
 - Admin surface: <code>make help</code> in the repo; pgAdmin (<code>100.64.0.2:8088</code>)
@@ -2167,7 +2166,6 @@ batch job - production is stopped for the duration.</p>
 <ul>
 <li>pyrite services are consumed privately over tailnet by gatekeeper.</li>
 <li>Public TLS termination and external domain routing happen on gatekeeper nginx.</li>
-<li>Legacy autossh and WireGuard tunnels are retired for pyrite service ingress.</li>
 </ul>
 <h2 id="docker-images">Docker images<a class="headerlink" href="#docker-images" title="Permanent link">&para;</a></h2>
 <p><strong>Repo:</strong> <a href="https://github.com/gperdrizet/docker-images">gperdrizet/docker-images</a><br />

@@ -1972,6 +1972,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#gpu-and-inference-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU and inference stack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#operational-notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2024,7 +2035,8 @@
 <strong>OS:</strong> Ubuntu 26.04 LTS</p>
 <h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Home LAN (DHCP)</li>
+<li>Home LAN: <strong>10.1.10.51</strong> (DHCP lease — pin a router reservation; this is
+  the address pyrite's LiteLLM router uses to reach <code>llama-cuda</code>)</li>
 <li>Tailscale: <strong>100.64.0.5</strong> — the stable address; use this for service access.</li>
 </ul>
 <h2 id="role">Role<a class="headerlink" href="#role" title="Permanent link">&para;</a></h2>
@@ -2064,22 +2076,42 @@
 <p>Both <code>obs-*</code> exporters joined 2026-11-19 with the single-plane monitoring
 build-out — see <a href="../../services/monitoring/">monitoring</a>. There is no local
 Prometheus/Grafana here.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The inference port is published on all interfaces. Consider rebinding to
-<code>100.64.0.5:8080</code> to keep it tailnet-only.</p>
-</div>
+<h2 id="gpu-and-inference-stack">GPU and inference stack<a class="headerlink" href="#gpu-and-inference-stack" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>GPU:</strong> GTX 1070 8 GB (PCIe <code>01:00.0</code>, the only GPU; display card).</li>
+<li><strong>Driver:</strong> <code>nvidia-driver-580</code> / <code>nvidia-utils-580</code> (580.178.04,
+  Ubuntu 26.04 repo); driver exposes CUDA 13.0. Persistence mode off; idle
+  P0 at ~29 W.</li>
+<li><strong>Container:</strong> <code>llama-cuda</code> runs <code>ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.0</code>
+  with the GPU passed through via the NVIDIA CDI driver (docker
+  <code>DeviceRequests: driver=nvidia, count=-1</code> → all NVIDIA GPUs). No CUDA
+  libraries are installed in the image — the host driver is the only stack
+  piece.</li>
+<li><strong>Config:</strong> <code>/opt/llama/config</code> → <code>/config</code> (presets.ini) and
+  <code>/mnt/fast_scratch/llama-models</code> → <code>/models</code>, both bind-mounted; deployed
+  by ansible from the <a href="https://github.com/gperdrizet/llama.cpp-server">llama.cpp-server</a>
+  repo — same as pyrite, cluster-uniform image pin.</li>
+<li><strong>Access:</strong> inference is reached only via the LiteLLM router on pyrite
+  (<code>:8502</code>) or promptlyapi.com — the router routes Qwen3.5-4B and BGE-M3 to
+  this host over the LAN (<code>10.1.10.51:8080</code>). Do not probe <code>:8080</code> directly
+  outside emergency troubleshooting.</li>
+<li><strong>VRAM:</strong> 8 GB total; ~7.2 GB in use with the current loadout. This box is
+  the fleet's utility/embedding tier; the 2× P100 (32 GB) main tier is on
+  pyrite.</li>
+</ul>
 <h2 id="operational-notes">Operational notes<a class="headerlink" href="#operational-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Root disk at ~91 % (≈20 GB free) — needs cleanup; docker images + models
-  live on root.</li>
+<li>Root disk at 93 % (17 GB free, 2026-12-01). The bulk is the ~111 G
+  <code>.steam</code> library (leave it alone); the rest is normal desktop footprint
+  (home ex-steam ~22 G, /usr ~22 G, /var ~5 G). <code>llama-cuda</code> model weights
+  live on <code>/mnt/fast_scratch/llama-models</code>, not on root.</li>
 <li>No backups configured (desktop; personal data policy TBD).</li>
 </ul>
 <h2 id="todo">TODO<a class="headerlink" href="#todo" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Rebind llama-cuda to tailnet interface.</li>
-<li>Free root disk space (prune docker images, move models off root if possible).</li>
-<li>Document GPU/driver + CUDA container setup.</li>
+<li>Bind llama-cuda to the LAN interface (<code>10.1.10.51</code>) instead of <code>0.0.0.0</code>;
+  the LiteLLM route is LAN. (Supersedes the old tailnet-only idea —
+  router↔inference traffic was moved to the LAN 2026-12-01.)</li>
 </ul>
 
 

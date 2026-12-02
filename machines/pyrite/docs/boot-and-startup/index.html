@@ -2087,7 +2087,7 @@
 <h1 id="boot-and-startup">Boot and startup<a class="headerlink" href="#boot-and-startup" title="Permanent link">&para;</a></h1>
 <p>Boot and login optimization log for pyrite.</p>
 <p>Outcome:
-- Baseline boot time improved from about 2m28s to about 40s to graphical target.</p>
+- Baseline boot time is about 40s to graphical target.</p>
 <h2 id="startup-strategy">Startup strategy<a class="headerlink" href="#startup-strategy" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Keep container workloads out of the boot path:</li>
@@ -2128,24 +2128,24 @@ Re-check after upgrades:</p>
 - sudo systemctl disable containerd lvm2-monitor gnome-remote-desktop apport</p>
 <ol>
 <li>Reduce snap loop mounts:</li>
-<li>Migrated Firefox, Thunderbird, and Steam from snap to apt.</li>
+<li>Firefox, Thunderbird, and Steam installed from apt (not snap).</li>
 <li>
-<p>Kept only required snaps for livepatch.</p>
+<p>Only the snaps required for livepatch are kept.</p>
 </li>
 <li>
-<p>Fix NFS boot blocking:</p>
+<p>NFS mounts don't block boot:</p>
 </li>
-<li>Updated ark.service and big_itch.service to use network-online.target.</li>
+<li>ark.service and big_itch.service use network-online.target.</li>
 <li>
-<p>Added TimeoutStartSec to avoid long hangs when NAS is unavailable.</p>
+<p>TimeoutStartSec set so a down NFS server can't hang the boot.</p>
 </li>
 <li>
-<p>Remove legacy tunnel services from boot path:</p>
+<p>Tunnel services are out of the boot path (disabled):</p>
 </li>
-<li>wg-quick@wg0 disabled and archived.</li>
-<li>dev-tunnel.service disabled.</li>
+<li>wg-quick@wg0 (archived)</li>
+<li>dev-tunnel.service</li>
 <li>
-<p>logkeep-tunnel.service disabled.</p>
+<p>logkeep-tunnel.service</p>
 </li>
 <li>
 <p>Warm reboot reliability:</p>

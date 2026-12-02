@@ -2055,8 +2055,8 @@
 
 
 <h1 id="pyrite">pyrite<a class="headerlink" href="#pyrite" title="Permanent link">&para;</a></h1>
-<p>ML/AI workhorse and core services host, in the home office. Audited live
-2026-11-18.</p>
+<p>Headless ML/AI workhorse and core services host (inference/compute server),
+in the home office. Audited live 2026-11-18; headless since 2026-12.</p>
 <h2 id="hardware-profile">Hardware profile<a class="headerlink" href="#hardware-profile" title="Permanent link">&para;</a></h2>
 <p><strong>Platform:</strong> Supermicro X9SRA-3<br />
 <strong>CPU:</strong> Intel Xeon E5-2697 v2 (12c/24t)<br />
@@ -2089,7 +2089,7 @@
 <td><code>/dev/md127</code> (RAID5, xfs)</td>
 <td>15 TB</td>
 <td><code>/mnt/arkk</code></td>
-<td>array formerly in <code>arkk</code>, now local; exported over NFS</td>
+<td>local array; exported over NFS</td>
 </tr>
 </tbody>
 </table>
@@ -2098,7 +2098,7 @@
 <ul>
 <li>LAN: <code>10.1.10.200</code> (static)</li>
 <li>Tailscale: <code>100.64.0.2</code> — canonical private service address</li>
-<li>NFS <strong>server</strong> for <code>/mnt/arkk</code> (clients: hugo, formerly arkk-plane)</li>
+<li>NFS <strong>server</strong> for <code>/mnt/arkk</code> (clients: ethics-gradient, the-educator, hugo)</li>
 </ul>
 <h2 id="role">Role<a class="headerlink" href="#role" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2123,8 +2123,8 @@
 </ul>
 <h2 id="operational-notes">Operational notes<a class="headerlink" href="#operational-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Root disk is chronically tight (~93 %): prune docker images/build cache
-  regularly; models belong on <code>/mnt/fast_scratch</code>.</li>
+<li>Root disk ~74 % (109 G free); keep models/HF caches on <code>/mnt/fast_scratch</code>
+  (HF cache is a symlink to <code>/mnt/fast_scratch/hf-cache</code>).</li>
 <li><code>tailscale</code>, <code>caddy</code>, <code>docker</code>, <code>nvidia-persistenced</code>, NFS stack run as
   systemd services; <code>actions.runner.gperdrizet-docker-images</code> registers this
   host as a GitHub Actions runner for the docker-images repo.</li>
@@ -2139,6 +2139,8 @@
 <li><a href="docs/TODO/">docs/TODO.md</a>: remaining platform tasks</li>
 </ul>
 <h3 id="workstation-and-media-guides">Workstation and media guides<a class="headerlink" href="#workstation-and-media-guides" title="Permanent link">&para;</a></h3>
+<p>Desktop/OBS guides below are kept for reference — the host has been headless
+since 2026-12; the bcache and remote-dev guides remain current.</p>
 <ul>
 <li><a href="docs/wayland-and-av/">docs/wayland-and-av.md</a>: Wayland, OBS, Chrome, Zoom behavior</li>
 <li><a href="guides/obs-audio/">guides/obs-audio.md</a>: OBS virtual microphone, audio routing, and filter chain</li>
