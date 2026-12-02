@@ -345,3 +345,50 @@ groups:
         annotations:
           summary: "Pyrite disk {{ $labels.device }} reports SMART failure"
           description: "S.M.A.R.T. self-assessment of {{ $labels.device }} on pyrite reports the disk as FAILED. Back up and replace the disk."
+
+  - name: rasdaemon_alerts
+    interval: 30s
+    rules:
+      # rasdaemon not running: MCE/EDAC hardware-error monitoring is blind
+      - alert: RasdaemonDown
+        expr: rasdaemon_service_up{job="node-exporter-lan", instance="100.64.0.2:9100"} == 0
+        for: 15m
+        labels:
+          severity: warning
+          component: monitoring
+        annotations:
+          summary: "Pyrite rasdaemon is not running"
+          description: "The rasdaemon service on pyrite is down, so MCE/EDAC hardware error reporting is blind. Restart it (systemctl restart rasdaemon)."
+
+      # Any uncorrectable memory error since the rasdaemon DB was created (DB persists across reboots)
+      - alert: PyriteMemoryUncorrected
+        expr: rasdaemon_mce_total{job="node-exporter-lan", instance="100.64.0.2:9100", severity="uncorrected"} > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: memory
+        annotations:
+          summary: "Pyrite logged an uncorrectable memory error"
+          description: "rasdaemon recorded {{ $value }} uncorrectable MCE event(s) on pyrite. Uncorrectable errors mean bad memory cells are in use — investigate affected DIMM and plan replacement."
+
+      # Sustained burst of correctable errors: DIMM degrading toward uncorrectable
+      - alert: PyriteMemoryCorrectableSpike
+        expr: increase(rasdaemon_mce_total{job="node-exporter-lan", instance="100.64.0.2:9100", severity="corrected"}[1h]) > 30
+        for: 1h
+        labels:
+          severity: warning
+          component: memory
+        annotations:
+          summary: "Pyrite correctable memory errors spiking ({{ $value | printf \"%.0f\" }}/h)"
+          description: "More than 30 corrected MCE events per hour on pyrite for over an hour. A DIMM is likely degrading; check per-DIMM EDAC counts in Grafana."
+
+      # textfile exporter went quiet: rasdaemon-metrics.timer stopped producing fresh output
+      - alert: RasdaemonExporterStale
+        expr: time() - rasdaemon_last_scrape_timestamp{job="node-exporter-lan", instance="100.64.0.2:9100"} > 1800
+        for: 15m
+        labels:
+          severity: warning
+          component: monitoring
+        annotations:
+          summary: "Pyrite rasdaemon metrics exporter is stale"
+          description: "No fresh rasdaemon metrics export for over 30 minutes (rasdaemon-metrics.timer may be broken). The rasdaemon DB may still be fine, but new events are not being exported."
