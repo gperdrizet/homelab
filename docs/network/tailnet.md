@@ -25,11 +25,22 @@ From `tailscale status` on pyrite, 2026-11-18:
 
 > Old docs listed voxxel at 100.64.0.4 — current allocation is 100.64.0.6.
 
+All enrolled nodes were on Tailscale `1.106.4` as of 2026-12-04. Keep versions
+in lockstep — see the [version-skew incident](../machines/gatekeeper/docs/incidents.md).
+
 ## Conventions
 
 - Services bind tailnet or localhost addresses; consumers use `100.64.0.x` or
   MagicDNS names.
 - gatekeeper is the only machine with meaningful public exposure.
+- Keep every node on the same stable Tailscale version. 1.106.3 added hybrid
+  ML-KEM-768 handshakes; a mixed 1.104.7 ↔ 1.106.4 tailnet failed to establish
+  any tunnel on 2026-12-04 (see
+  [gatekeeper incidents](../machines/gatekeeper/docs/incidents.md)). Upgrade
+  stragglers with `sudo apt-get install -y --only-upgrade tailscale`.
+- Test the data plane with `tailscale ping --tsmp <peer>` or a real TCP
+  connection. Plain `tailscale ping` only proves the disco path and can succeed
+  while the tunnel is dead.
 
 ## TODO
 

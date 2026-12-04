@@ -36,6 +36,7 @@ Most day-2 questions are about a service, not a machine:
 ## Cross-cutting
 
 - [Backup strategy](backups/README.md)
+- [Patch management](operations/patching.md)
 - [Monitoring](services/monitoring.md) (+ [2026-09 inventory snapshot](operations/monitoring-inventory.md))
 - [Network](network/README.md) — [LAN](network/lan.md) · [tailnet](network/tailnet.md) · [NFS](network/nfs.md)
 - [Secrets management](secrets/README.md)

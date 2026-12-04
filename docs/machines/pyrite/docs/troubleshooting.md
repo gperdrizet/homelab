@@ -128,3 +128,40 @@ OBS no screen capture devices:
 
 Zoom second-share black screen:
 - run Zoom in XWayland mode via QT_QPA_PLATFORM=xcb
+
+## Tailnet peers show online but no traffic (Tailscale version skew)
+
+Symptom:
+- `tailscale status` lists peers online and `tailscale ping` (disco) succeeds,
+  but plain `ping`, TCP, and `tailscale ping --tsmp` to tailnet IPs fail.
+- `tailscale status --json` shows every peer `LastHandshake` as zero/never.
+- Remote scrapes/SSH to pyrite time out while pyrite-initiated disco works.
+
+Cause:
+- Mixed Tailscale versions across the tailnet. 1.106.3+ adds hybrid ML-KEM-768
+  (post-quantum) WireGuard handshakes; a 1.104.7 node did not complete a
+  handshake with 1.106.4 peers. Classic and hybrid frames are exchanged, but no
+  WireGuard session is established. Disco is version-independent, so status
+  still looks healthy. Seen 2026-12-04 — see
+  [gatekeeper incidents](../../gatekeeper/docs/incidents.md).
+
+Diagnose:
+- `tailscale debug metrics | grep -E 'wireguard_handshake.*completed'` — all
+  zero means no tunnel, even if disco works.
+- Compare `tailscale version` on both ends; `apt-cache policy tailscale` shows
+  the available stable version.
+- `tcpdump -ni any 'udp port 41641'` showing traffic both ways rules out a
+  firewall/NAT problem (UFW's `ts-input` chain normally accepts `tailscale0`).
+
+Fix:
+- `sudo apt-get install -y --only-upgrade tailscale`, then compare versions and
+  retest. Back up `/var/lib/tailscale/tailscaled.state` first if convenient.
+
+Verify:
+- `tailscale ping --tsmp <peer>` returns a pong.
+- Plain `ping -c 2 <tailnet-ip>` succeeds.
+- A real TCP connect works, e.g. `bash -c 'echo > /dev/tcp/100.64.0.1/443'`.
+- `tailscale status --json` shows a recent `LastHandshake` for each peer.
+
+Keep all nodes on the same stable Tailscale version; upgrade stragglers in the
+same window as the rest of the tailnet.

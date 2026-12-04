@@ -56,6 +56,7 @@ nav:
   - Operations:
       - Overview: operations.md
       - Backups: backups/README.md
+      - Patching: operations/patching.md
       - Secrets: secrets/README.md
       - Docker Images: docker-images/README.md
   - Reference:

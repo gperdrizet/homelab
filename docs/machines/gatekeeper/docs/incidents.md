@@ -67,6 +67,65 @@ docker run --rm --network logkeep_logkeep-network \
 
 ---
 
+## 2026-12-04: tailnet data plane dead after post-quantum upgrade (version skew)
+
+**Impact:** pyrite's tailnet carried zero traffic for part of the afternoon.
+`tailscale status` still showed every peer online and disco pings succeeded, so
+the outage looked like a firewall or Headscale problem. OpenClaw
+(`openclaw.perdrizet.org` → `100.64.0.2`) was unreachable from tailnet clients,
+and gatekeeper could not scrape pyrite's exporters.
+
+**Root cause:** mixed Tailscale versions with the new post-quantum handshake.
+Tailscale **1.106.3** added hybrid ML-KEM-768 (Noise IKhfs) WireGuard
+handshakes. gatekeeper and ethics-gradient were upgraded to **1.106.4** on Dec
+4; pyrite stayed on **1.104.7**. The two sides never completed a handshake:
+
+- pyrite sent classic 148-byte initiations; 1.106.4 peers replied with
+  124/1348-byte hybrid frames.
+- pyrite had **no** `wireguard_handshake_hybrid_*` metrics at all; peers did.
+- Result: every peer `LastHandshake` stayed zero, so the data plane dropped all
+  packets even though disco/control stayed healthy.
+
+The failure was not caused by `ufw` (it is inactive) or Headscale ACLs (no
+policy, default allow-all): `ts-input` accepted `tailscale0` and `tcpdump` showed
+UDP/41641 flowing **both directions**.
+
+**Fix applied (pyrite):**
+
+```bash
+# state backup first
+sudo cp -a /var/lib/tailscale/tailscaled.state \
+  /var/lib/tailscale/tailscaled.state.bak-$(date +%Y%m%d-%H%M%S)
+# 1.104.7 -> 1.106.4 (apt candidate), restarts tailscaled
+sudo apt-get install -y --only-upgrade tailscale
+```
+
+**Verify:**
+
+```bash
+tailscale version                       # 1.106.4 on every node
+tailscale ping --tsmp 100.64.0.1        # data plane, not just disco
+ping -c 2 100.64.0.1                    # plain ICMP
+tailscale status --json | jq -r '.Peer[] | [.HostName,.LastHandshake] | @tsv'
+```
+
+Restored: hybrid handshakes complete, ICMP/TSMP/TCP work to gatekeeper and
+ethics-gradient, gatekeeper scrapes pyrite exporters again, and
+`https://openclaw.perdrizet.org` returns `200` from gatekeeper and
+ethics-gradient.
+
+**Hardening:**
+
+- Upgrade all tailnet nodes in the same maintenance window; do not let one node
+  lag a stable minor version. Check `apt-cache policy tailscale` on each host.
+- Alert on stale peer handshakes, not just `Online`/disco reachability —
+  `LastHandshake` and `wireguard_*_completed` catch a dead data plane that
+  `tailscale status` hides.
+- When testing connectivity, use `tailscale ping --tsmp` or real TCP. Plain
+  `tailscale ping` only proves the disco path.
+
+---
+
 ## Recommendations
 
 ### 1. Offsite uptime monitoring + alerting (highest priority)
