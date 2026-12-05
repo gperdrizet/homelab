@@ -43,8 +43,9 @@ Deliberate blacklists (kept for controlled reboot windows):
   Every future .deb upgrade: `cp config.yaml{,.dpkg-default}` before
   `dpkg -i`, diff after, restore the custom one, `systemctl restart
   headscale`.
-- **the-educator and hugo** are audit blind spots: pyrite's SSH key is not
-  on either host, so nothing on them is checked.
+- **hugo** is an audit blind spot: pyrite's SSH key is not on it, so
+  nothing there is checked. the-educator is reachable (key verified
+  2026-12-05) but the drift job does not probe it yet.
 
 ## Drift monitoring
 
@@ -85,19 +86,25 @@ Exit code 0 with no output = healthy and silent.
   && cmd2` only runs `cmd1` as root; the headscale CLI socket is 0700
   headscale:headscale, so `sudo headscale nodes list` must be a standalone
   command (or add the user to the `headscale` group — the socket is 0770).
-- **Third-party repos**: adding `pkgs.tailscale.com/stable:` (and the
-  equivalent for other critical repos) to `Allowed-Origins` is the
-  recommended fix so tailscale auto-patches like distro packages. Pending
-  owner sign-off — the drift job covers the gap in the meantime.
+- **Third-party repos**: add `Tailscale:${distro_codename}` to
+  `Allowed-Origins` so tailscale auto-patches like distro packages. Entries
+  are `origin:archive` pairs, not URIs: origin = the `Origin:` field of the
+  repo's Release file (`Tailscale` for pkgs.tailscale.com, verified 2026-12-05),
+  archive = the dists codename. The stock block on all three hosts is
+  identical, so one command fits all:
+  `sudo sed -i '/"${distro_id}ESM:${distro_codename}-infra-security";/a\\t"Tailscale:${distro_codename}";' /etc/apt/apt.conf.d/50unattended-upgrades`
+  Owner applying 2026-12-05 — the drift job covers the gap in the meantime.
 
 ## Open items (2026-12-04)
 
-- Add tailscale to `Allowed-Origins` on gatekeeper, pyrite, ethics-gradient
-  (owner runs the `sudo` edits).
+- Add `Tailscale:${distro_codename}` to `Allowed-Origins` on gatekeeper,
+  pyrite, ethics-gradient (owner runs the `sudo` edits, command above).
 - ~~Headscale on gatekeeper: 0.28.0 → 0.29.8.~~ Done 2026-12-05 (with the
   conffile incident above).
 - Docker on gatekeeper (29.6.1 → 29.10.1 family) and pyrite (29.10.0 →
   29.10.1): needs the monthly batch window.
-- Put pyrite's SSH key on the-educator and hugo to close the audit blind
-  spots.
+- ~~Put pyrite's SSH key on the-educator~~ Verified on host 2026-12-05
+  (the "not on either host" note was stale). Hugo still missing; host
+  unreachable (no route to 10.1.10.143) as of 2026-12-05 — revisit when it
+  is up.
 - Gatekeeper 22.04 → 24.04 migration before May 2027.
