@@ -38,8 +38,7 @@ is retained in configs/nginx-headscale.conf in this repository.
 | Device          | Role                                  | System hostname | Tailscale IP |
 |-----------------|---------------------------------------|-----------------|---------------|
 | Desktop         | Tailscale client                      | pyrite          | 100.64.0.2   |
-| Laptop          | Tailscale client                      | laptop          | 100.64.0.3   |
-| Phone           | Tailscale client                      | phone           | TBD          |
+| Phone           | Tailscale client                      | voxxel          | 100.64.0.6   |
 | VPS (gatekeeper)| Headscale server, Tailscale exit node | gatekeeper      | 100.64.0.1   |
 
 Tailscale IPs are assigned dynamically on first registration. Run
@@ -58,7 +57,7 @@ steps.
 5. Approve each node on the VPS (manual if not using pre-auth keys).
 6. Configure the VPS as an exit node.
 7. Approve the exit node routes on the VPS (manual).
-8. Configure exit node routing on the desktop and laptop.
+8. Configure exit node routing on the desktop.
 9. Distribute SSH keys between all Linux devices.
 10. Configure the phone (manual).
 
@@ -69,7 +68,7 @@ steps.
 | scripts/install-headscale.sh        | VPS              | Installs and configures Headscale                  |
 | scripts/install-tailscale-client.sh | Each Linux device| Installs Tailscale and registers with Headscale    |
 | scripts/configure-exit-node.sh      | VPS              | Enables IP forwarding and advertises as exit node  |
-| scripts/configure-client.sh         | Desktop, laptop  | Configures always-on exit node routing             |
+| scripts/configure-client.sh         | Desktop          | Configures always-on exit node routing             |
 | scripts/setup-ssh.sh                | Each Linux device| Generates SSH keys and distributes them to peers   |
 
 All scripts must be run as root (or with sudo) unless noted otherwise.

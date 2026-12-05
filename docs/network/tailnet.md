@@ -17,7 +17,6 @@ From `tailscale status` on pyrite, 2026-11-18:
 |--------|-----------|----|------|
 | gatekeeper | 100.64.0.1 | Ubuntu | Control server, **exit node** |
 | pyrite | 100.64.0.2 | Ubuntu | Core services host |
-| laptop | 100.64.0.3 | — | offline (200+ days) — candidate for removal |
 | ethics-gradient | 100.64.0.5 | Ubuntu | Desktop client |
 | voxxel | 100.64.0.6 | Android | Mobile client |
 
@@ -44,8 +43,5 @@ in lockstep — see the [version-skew incident](../machines/gatekeeper/docs/inci
 
 ## TODO
 
-- Remove stale `laptop` node from Headscale (or document why it's kept).
 - Decide whether the-educator and hugo should enroll (enables admin without
   LAN-only access).
-- pyrite's `laptop` IP `100.64.0.4` may be free now — don't assume, check
-  `headscale nodes list`.

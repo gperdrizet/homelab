@@ -154,7 +154,7 @@ sudo headscale nodes list-routes
 
 The "Approved" and "Serving" columns should both show `0.0.0.0/0` and `::/0`.
 
-After approval, run `scripts/configure-client.sh` on the desktop and laptop.
+After approval, run `scripts/configure-client.sh` on the desktop.
 
 ---
 
@@ -210,8 +210,7 @@ Expected MagicDNS hostnames for this tailnet:
 | Device           | System hostname | MagicDNS hostname               |
 |------------------|-----------------|---------------------------------|
 | Desktop          | pyrite          | pyrite.ts.perdrizet.org         |
-| Laptop           | laptop          | laptop.ts.perdrizet.org         |
-| Phone            | phone           | phone.ts.perdrizet.org          |
+| Phone (voxxel)   | voxxel          | voxxel.ts.perdrizet.org         |
 | VPS (gatekeeper) | gatekeeper      | gatekeeper.ts.perdrizet.org     |
 
 If a device's system hostname does not match the expected names above, update

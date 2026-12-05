@@ -45,7 +45,6 @@ Most day-2 questions are about a service, not a machine:
 ## Known open items (from the 2026-11 audit)
 
 - pyrite root disk ~93 %; ethics-gradient root ~91 %.
-- Stale `laptop` node in Headscale.
 - Backup destinations for restic/pg dumps need re-confirmation now that the
   RAID lives on pyrite (a backup target that shares a host with its primary
   data is not a backup).

@@ -17,8 +17,7 @@ Internet
             └── [hugo]           10.1.10.143   (no tailnet)
 ```
 
-Mobile/roaming: `voxxel` (Android, 100.64.0.6) joins the tailnet from wherever;
-`laptop` (100.64.0.3) is stale (offline months).
+Mobile/roaming: `voxxel` (Android, 100.64.0.6) joins the tailnet from wherever.
 
 ## Layers
 
