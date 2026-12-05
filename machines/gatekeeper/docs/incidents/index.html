@@ -870,6 +870,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#2026-12-04-tailnet-data-plane-dead-after-post-quantum-upgrade-version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-04: tailnet data plane dead after post-quantum upgrade (version skew)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1688,6 +1699,8 @@
       
         
       
+        
+      
     
     
     
@@ -1763,6 +1776,34 @@
 
               
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../operations/patching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2093,6 +2134,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#2026-12-04-tailnet-data-plane-dead-after-post-quantum-upgrade-version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-04: tailnet data plane dead after post-quantum upgrade (version skew)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2232,6 +2284,54 @@ sudo ufw reload
   --add-host host.docker.internal:host-gateway curlimages/curl:latest \
   -s -o /dev/null -w '%{http_code}\n' http://host.docker.internal:8090/health
 </code></pre>
+<hr />
+<h2 id="2026-12-04-tailnet-data-plane-dead-after-post-quantum-upgrade-version-skew">2026-12-04: tailnet data plane dead after post-quantum upgrade (version skew)<a class="headerlink" href="#2026-12-04-tailnet-data-plane-dead-after-post-quantum-upgrade-version-skew" title="Permanent link">&para;</a></h2>
+<p><strong>Impact:</strong> pyrite's tailnet carried zero traffic for part of the afternoon.
+<code>tailscale status</code> still showed every peer online and disco pings succeeded, so
+the outage looked like a firewall or Headscale problem. OpenClaw
+(<code>openclaw.perdrizet.org</code> → <code>100.64.0.2</code>) was unreachable from tailnet clients,
+and gatekeeper could not scrape pyrite's exporters.</p>
+<p><strong>Root cause:</strong> mixed Tailscale versions with the new post-quantum handshake.
+Tailscale <strong>1.106.3</strong> added hybrid ML-KEM-768 (Noise IKhfs) WireGuard
+handshakes. gatekeeper and ethics-gradient were upgraded to <strong>1.106.4</strong> on Dec
+4; pyrite stayed on <strong>1.104.7</strong>. The two sides never completed a handshake:</p>
+<ul>
+<li>pyrite sent classic 148-byte initiations; 1.106.4 peers replied with
+  124/1348-byte hybrid frames.</li>
+<li>pyrite had <strong>no</strong> <code>wireguard_handshake_hybrid_*</code> metrics at all; peers did.</li>
+<li>Result: every peer <code>LastHandshake</code> stayed zero, so the data plane dropped all
+  packets even though disco/control stayed healthy.</li>
+</ul>
+<p>The failure was not caused by <code>ufw</code> (it is inactive) or Headscale ACLs (no
+policy, default allow-all): <code>ts-input</code> accepted <code>tailscale0</code> and <code>tcpdump</code> showed
+UDP/41641 flowing <strong>both directions</strong>.</p>
+<p><strong>Fix applied (pyrite):</strong></p>
+<pre><code class="language-bash"># state backup first
+sudo cp -a /var/lib/tailscale/tailscaled.state \
+  /var/lib/tailscale/tailscaled.state.bak-$(date +%Y%m%d-%H%M%S)
+# 1.104.7 -&gt; 1.106.4 (apt candidate), restarts tailscaled
+sudo apt-get install -y --only-upgrade tailscale
+</code></pre>
+<p><strong>Verify:</strong></p>
+<pre><code class="language-bash">tailscale version                       # 1.106.4 on every node
+tailscale ping --tsmp 100.64.0.1        # data plane, not just disco
+ping -c 2 100.64.0.1                    # plain ICMP
+tailscale status --json | jq -r '.Peer[] | [.HostName,.LastHandshake] | @tsv'
+</code></pre>
+<p>Restored: hybrid handshakes complete, ICMP/TSMP/TCP work to gatekeeper and
+ethics-gradient, gatekeeper scrapes pyrite exporters again, and
+<code>https://openclaw.perdrizet.org</code> returns <code>200</code> from gatekeeper and
+ethics-gradient.</p>
+<p><strong>Hardening:</strong></p>
+<ul>
+<li>Upgrade all tailnet nodes in the same maintenance window; do not let one node
+  lag a stable minor version. Check <code>apt-cache policy tailscale</code> on each host.</li>
+<li>Alert on stale peer handshakes, not just <code>Online</code>/disco reachability —
+  <code>LastHandshake</code> and <code>wireguard_*_completed</code> catch a dead data plane that
+  <code>tailscale status</code> hides.</li>
+<li>When testing connectivity, use <code>tailscale ping --tsmp</code> or real TCP. Plain
+  <code>tailscale ping</code> only proves the disco path.</li>
+</ul>
 <hr />
 <h2 id="recommendations">Recommendations<a class="headerlink" href="#recommendations" title="Permanent link">&para;</a></h2>
 <h3 id="1-offsite-uptime-monitoring-alerting-highest-priority">1. Offsite uptime monitoring + alerting (highest priority)<a class="headerlink" href="#1-offsite-uptime-monitoring-alerting-highest-priority" title="Permanent link">&para;</a></h3>

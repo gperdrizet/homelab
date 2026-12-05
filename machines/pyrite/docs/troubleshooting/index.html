@@ -1163,6 +1163,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tailnet-peers-show-online-but-no-traffic-tailscale-version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tailnet peers show online but no traffic (Tailscale version skew)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1660,6 +1671,8 @@
       
         
       
+        
+      
     
     
     
@@ -1735,6 +1748,34 @@
 
               
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../operations/patching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2108,6 +2149,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tailnet-peers-show-online-but-no-traffic-tailscale-version-skew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tailnet peers show online but no traffic (Tailscale version skew)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2239,6 +2291,36 @@ fix a Wayland problem will destroy a working X11 layout and fix nothing.</p>
 - replace XSHM sources with PipeWire sources</p>
 <p>Zoom second-share black screen:
 - run Zoom in XWayland mode via QT_QPA_PLATFORM=xcb</p>
+<h2 id="tailnet-peers-show-online-but-no-traffic-tailscale-version-skew">Tailnet peers show online but no traffic (Tailscale version skew)<a class="headerlink" href="#tailnet-peers-show-online-but-no-traffic-tailscale-version-skew" title="Permanent link">&para;</a></h2>
+<p>Symptom:
+- <code>tailscale status</code> lists peers online and <code>tailscale ping</code> (disco) succeeds,
+  but plain <code>ping</code>, TCP, and <code>tailscale ping --tsmp</code> to tailnet IPs fail.
+- <code>tailscale status --json</code> shows every peer <code>LastHandshake</code> as zero/never.
+- Remote scrapes/SSH to pyrite time out while pyrite-initiated disco works.</p>
+<p>Cause:
+- Mixed Tailscale versions across the tailnet. 1.106.3+ adds hybrid ML-KEM-768
+  (post-quantum) WireGuard handshakes; a 1.104.7 node did not complete a
+  handshake with 1.106.4 peers. Classic and hybrid frames are exchanged, but no
+  WireGuard session is established. Disco is version-independent, so status
+  still looks healthy. Seen 2026-12-04 — see
+  <a href="../../../gatekeeper/docs/incidents/">gatekeeper incidents</a>.</p>
+<p>Diagnose:
+- <code>tailscale debug metrics | grep -E 'wireguard_handshake.*completed'</code> — all
+  zero means no tunnel, even if disco works.
+- Compare <code>tailscale version</code> on both ends; <code>apt-cache policy tailscale</code> shows
+  the available stable version.
+- <code>tcpdump -ni any 'udp port 41641'</code> showing traffic both ways rules out a
+  firewall/NAT problem (UFW's <code>ts-input</code> chain normally accepts <code>tailscale0</code>).</p>
+<p>Fix:
+- <code>sudo apt-get install -y --only-upgrade tailscale</code>, then compare versions and
+  retest. Back up <code>/var/lib/tailscale/tailscaled.state</code> first if convenient.</p>
+<p>Verify:
+- <code>tailscale ping --tsmp &lt;peer&gt;</code> returns a pong.
+- Plain <code>ping -c 2 &lt;tailnet-ip&gt;</code> succeeds.
+- A real TCP connect works, e.g. <code>bash -c 'echo &gt; /dev/tcp/100.64.0.1/443'</code>.
+- <code>tailscale status --json</code> shows a recent <code>LastHandshake</code> for each peer.</p>
+<p>Keep all nodes on the same stable Tailscale version; upgrade stragglers in the
+same window as the rest of the tailnet.</p>
 
 
 

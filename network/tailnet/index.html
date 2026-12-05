@@ -1625,6 +1625,8 @@
       
         
       
+        
+      
     
     
     
@@ -1700,6 +1702,34 @@
 
               
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/patching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2095,12 +2125,6 @@ also the <a href="../../services/headscale/">Headscale service page</a>.</p>
 <td>Core services host</td>
 </tr>
 <tr>
-<td>laptop</td>
-<td>100.64.0.3</td>
-<td>—</td>
-<td>offline (200+ days) — candidate for removal</td>
-</tr>
-<tr>
 <td>ethics-gradient</td>
 <td>100.64.0.5</td>
 <td>Ubuntu</td>
@@ -2118,19 +2142,26 @@ also the <a href="../../services/headscale/">Headscale service page</a>.</p>
 <blockquote>
 <p>Old docs listed voxxel at 100.64.0.4 — current allocation is 100.64.0.6.</p>
 </blockquote>
+<p>All enrolled nodes were on Tailscale <code>1.106.4</code> as of 2026-12-04. Keep versions
+in lockstep — see the <a href="../../machines/gatekeeper/docs/incidents/">version-skew incident</a>.</p>
 <h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Services bind tailnet or localhost addresses; consumers use <code>100.64.0.x</code> or
   MagicDNS names.</li>
 <li>gatekeeper is the only machine with meaningful public exposure.</li>
+<li>Keep every node on the same stable Tailscale version. 1.106.3 added hybrid
+  ML-KEM-768 handshakes; a mixed 1.104.7 ↔ 1.106.4 tailnet failed to establish
+  any tunnel on 2026-12-04 (see
+  <a href="../../machines/gatekeeper/docs/incidents/">gatekeeper incidents</a>). Upgrade
+  stragglers with <code>sudo apt-get install -y --only-upgrade tailscale</code>.</li>
+<li>Test the data plane with <code>tailscale ping --tsmp &lt;peer&gt;</code> or a real TCP
+  connection. Plain <code>tailscale ping</code> only proves the disco path and can succeed
+  while the tunnel is dead.</li>
 </ul>
 <h2 id="todo">TODO<a class="headerlink" href="#todo" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Remove stale <code>laptop</code> node from Headscale (or document why it's kept).</li>
 <li>Decide whether the-educator and hugo should enroll (enables admin without
   LAN-only access).</li>
-<li>pyrite's <code>laptop</code> IP <code>100.64.0.4</code> may be free now — don't assume, check
-  <code>headscale nodes list</code>.</li>
 </ul>
 
 

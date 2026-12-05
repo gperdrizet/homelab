@@ -1543,6 +1543,8 @@
       
         
       
+        
+      
     
     
     
@@ -1618,6 +1620,34 @@
 
               
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operations/patching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2068,16 +2098,10 @@ is retained in configs/nginx-headscale.conf in this repository.</p>
 <td>100.64.0.2</td>
 </tr>
 <tr>
-<td>Laptop</td>
-<td>Tailscale client</td>
-<td>laptop</td>
-<td>100.64.0.3</td>
-</tr>
-<tr>
 <td>Phone</td>
 <td>Tailscale client</td>
-<td>phone</td>
-<td>TBD</td>
+<td>voxxel</td>
+<td>100.64.0.6</td>
 </tr>
 <tr>
 <td>VPS (gatekeeper)</td>
@@ -2101,7 +2125,7 @@ steps.</p>
 <li>Approve each node on the VPS (manual if not using pre-auth keys).</li>
 <li>Configure the VPS as an exit node.</li>
 <li>Approve the exit node routes on the VPS (manual).</li>
-<li>Configure exit node routing on the desktop and laptop.</li>
+<li>Configure exit node routing on the desktop.</li>
 <li>Distribute SSH keys between all Linux devices.</li>
 <li>Configure the phone (manual).</li>
 </ol>
@@ -2132,7 +2156,7 @@ steps.</p>
 </tr>
 <tr>
 <td>scripts/configure-client.sh</td>
-<td>Desktop, laptop</td>
+<td>Desktop</td>
 <td>Configures always-on exit node routing</td>
 </tr>
 <tr>
