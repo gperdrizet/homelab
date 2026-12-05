@@ -2175,8 +2175,9 @@ then (see <a href="../../machines/gatekeeper/">gatekeeper machine page</a>).</p>
   Every future .deb upgrade: <code>cp config.yaml{,.dpkg-default}</code> before
   <code>dpkg -i</code>, diff after, restore the custom one, <code>systemctl restart
   headscale</code>.</li>
-<li><strong>the-educator and hugo</strong> are audit blind spots: pyrite's SSH key is not
-  on either host, so nothing on them is checked.</li>
+<li><strong>hugo</strong> is an audit blind spot: pyrite's SSH key is not on it, so
+  nothing there is checked. the-educator is reachable (key verified
+  2026-12-05) but the drift job does not probe it yet.</li>
 </ul>
 <h2 id="drift-monitoring">Drift monitoring<a class="headerlink" href="#drift-monitoring" title="Permanent link">&para;</a></h2>
 <p>The OpenClaw automation <strong>fleet-patch-drift</strong> (daily 07:00 America/New_York,
@@ -2215,21 +2216,27 @@ attention. It checks, on every SSH-reachable host:</p>
   &amp;&amp; cmd2</code> only runs <code>cmd1</code> as root; the headscale CLI socket is 0700
   headscale:headscale, so <code>sudo headscale nodes list</code> must be a standalone
   command (or add the user to the <code>headscale</code> group — the socket is 0770).</li>
-<li><strong>Third-party repos</strong>: adding <code>pkgs.tailscale.com/stable:</code> (and the
-  equivalent for other critical repos) to <code>Allowed-Origins</code> is the
-  recommended fix so tailscale auto-patches like distro packages. Pending
-  owner sign-off — the drift job covers the gap in the meantime.</li>
+<li><strong>Third-party repos</strong>: add <code>Tailscale:${distro_codename}</code> to
+  <code>Allowed-Origins</code> so tailscale auto-patches like distro packages. Entries
+  are <code>origin:archive</code> pairs, not URIs: origin = the <code>Origin:</code> field of the
+  repo's Release file (<code>Tailscale</code> for pkgs.tailscale.com, verified 2026-12-05),
+  archive = the dists codename. The stock block on all three hosts is
+  identical, so one command fits all:
+  <code>sudo sed -i '/"${distro_id}ESM:${distro_codename}-infra-security";/a\\t"Tailscale:${distro_codename}";' /etc/apt/apt.conf.d/50unattended-upgrades</code>
+  Owner applying 2026-12-05 — the drift job covers the gap in the meantime.</li>
 </ul>
 <h2 id="open-items-2026-12-04">Open items (2026-12-04)<a class="headerlink" href="#open-items-2026-12-04" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Add tailscale to <code>Allowed-Origins</code> on gatekeeper, pyrite, ethics-gradient
-  (owner runs the <code>sudo</code> edits).</li>
+<li>Add <code>Tailscale:${distro_codename}</code> to <code>Allowed-Origins</code> on gatekeeper,
+  pyrite, ethics-gradient (owner runs the <code>sudo</code> edits, command above).</li>
 <li>~~Headscale on gatekeeper: 0.28.0 → 0.29.8.~~ Done 2026-12-05 (with the
   conffile incident above).</li>
 <li>Docker on gatekeeper (29.6.1 → 29.10.1 family) and pyrite (29.10.0 →
   29.10.1): needs the monthly batch window.</li>
-<li>Put pyrite's SSH key on the-educator and hugo to close the audit blind
-  spots.</li>
+<li>~~Put pyrite's SSH key on the-educator~~ Verified on host 2026-12-05
+  (the "not on either host" note was stale). Hugo still missing; host
+  unreachable (no route to 10.1.10.143) as of 2026-12-05 — revisit when it
+  is up.</li>
 <li>Gatekeeper 22.04 → 24.04 migration before May 2027.</li>
 </ul>
 
