@@ -3,6 +3,16 @@
 #
 # Installs and configures a Headscale server on the VPS.
 #
+# STALE-CONFIG WARNING (2026-12-05): the config heredoc below predates the
+# deployed reality — the live config on gatekeeper listens on 0.0.0.0:8090
+# (nginx proxies to it) and exposes metrics on 0.0.0.0:9099 (Prometheus
+# target), not the :443 / :9090 values in this script. The canonical live
+# copy is committed at docs/machines/gatekeeper/tailnet/configs/
+# headscale-config.yaml (verified 2026-12-05). Do NOT re-run this script's
+# config write on a live host without reconciling with that file; and note
+# the .deb's own config.yaml is a conffile that `dpkg -i` will replace with
+# stock defaults on upgrade (this bit us on the 0.29.8 upgrade).
+#
 # Headscale is a self-hosted, open-source implementation of the Tailscale
 # control server. This script installs the latest Headscale release from
 # GitHub, writes a production-ready configuration, opens the required firewall

@@ -32,7 +32,17 @@ Deliberate blacklists (kept for controlled reboot windows):
   gatekeeper's tailscale was on 1.98.8 for five months while the rest of the
   tailnet moved on, and the mixed versions deadlocked the data plane.
 - **Headscale** is a hand-installed `.deb` on gatekeeper, not apt-repo
-  managed.
+  managed. **Conffile trap (hit 2026-12-05 on the 0.29.8 upgrade):**
+  `dpkg -i` replaced the custom `/etc/headscale/config.yaml` (0.0.0.0:8090,
+  metrics 0.0.0.0:9099, `server_url: https://headscale.perdrizet.org`)
+  with the .deb's stock defaults (127.0.0.1:8080 / 127.0.0.1:9090) — port
+  8080 is squatted by the Jitsi JVB container, so headscale crash-looped on
+  `bind: address already in use` while nginx kept proxying to a dead 8090.
+  Recovery = restore the backup config; the canonical copy is committed at
+  [`docs/machines/gatekeeper/tailnet/configs/headscale-config.yaml`](../machines/gatekeeper/tailnet/configs/headscale-config.yaml).
+  Every future .deb upgrade: `cp config.yaml{,.dpkg-default}` before
+  `dpkg -i`, diff after, restore the custom one, `systemctl restart
+  headscale`.
 - **the-educator and hugo** are audit blind spots: pyrite's SSH key is not
   on either host, so nothing on them is checked.
 
@@ -69,7 +79,12 @@ Exit code 0 with no output = healthy and silent.
   pocket) are applied in the same monthly window; kernel/driver updates on
   pyrite and ethics-gradient are a separate, deliberately manual step.
 - **Headscale** gets a release check each week via the drift job; upgrades
-  follow the headscale changelog's migration notes (config schema changes).
+  follow the headscale changelog's migration notes (config schema changes)
+  **and** the conffile trap above — the .deb's config.yaml is a conffile and
+  `dpkg -i` overwrote the live one on 2026-12-05 (0.29.8). Also: `sudo cmd1
+  && cmd2` only runs `cmd1` as root; the headscale CLI socket is 0700
+  headscale:headscale, so `sudo headscale nodes list` must be a standalone
+  command (or add the user to the `headscale` group — the socket is 0770).
 - **Third-party repos**: adding `pkgs.tailscale.com/stable:` (and the
   equivalent for other critical repos) to `Allowed-Origins` is the
   recommended fix so tailscale auto-patches like distro packages. Pending
@@ -79,7 +94,8 @@ Exit code 0 with no output = healthy and silent.
 
 - Add tailscale to `Allowed-Origins` on gatekeeper, pyrite, ethics-gradient
   (owner runs the `sudo` edits).
-- Headscale on gatekeeper: 0.28.0 → 0.29.8.
+- ~~Headscale on gatekeeper: 0.28.0 → 0.29.8.~~ Done 2026-12-05 (with the
+  conffile incident above).
 - Docker on gatekeeper (29.6.1 → 29.10.1 family) and pyrite (29.10.0 →
   29.10.1): needs the monthly batch window.
 - Put pyrite's SSH key on the-educator and hugo to close the audit blind
