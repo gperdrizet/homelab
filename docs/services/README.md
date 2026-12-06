@@ -28,6 +28,7 @@ are marked.
 | Service | Page | Host | Bind |
 |---------|------|------|------|
 | LiteLLM router | [inference](inference.md) | pyrite | `0.0.0.0:8502` |
+| SearXNG (OpenClaw web search) | [searxng](searxng.md) | pyrite | `127.0.0.1:8888` + `100.64.0.2:8888` |
 | llama.cpp inference (main) | [inference](inference.md) | pyrite | `llama-cuda` container, `llm-network` only (no host port) |
 | llama.cpp inference (utility) | [inference](inference.md) | ethics-gradient | `0.0.0.0:8080` |
 | PostgreSQL + pgAdmin | [postgres](postgres.md) | pyrite | `100.64.0.2:5432`, pgAdmin `100.64.0.2:8088` |

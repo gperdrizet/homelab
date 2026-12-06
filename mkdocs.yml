@@ -17,6 +17,7 @@ nav:
       - Inventory: services/README.md
       - Promptly API: services/promptly-api.md
       - LLM inference: services/inference.md
+      - SearXNG (web search): services/searxng.md
       - PostgreSQL: services/postgres.md
       - Monitoring: services/monitoring.md
       - Headscale tailnet control: services/headscale.md

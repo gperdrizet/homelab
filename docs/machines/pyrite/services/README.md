@@ -133,6 +133,17 @@ Availability note:
 	if Tailscale is down on pyrite.
 
 
+## SearXNG (web search)
+
+Self-hosted SearXNG backing the OpenClaw `web_search` tool (replaces the
+IP-blocked DuckDuckGo plugin; deployed 2026-12-06). Tailnet + loopback only
+(`127.0.0.1:8888`, `100.64.0.2:8888`), no public ingress.
+
+Operational references:
+- Compose source: `/home/siderealyear/searxng/` (local-only, not a git repo)
+- Details: [services/searxng.md](../../../services/searxng.md)
+
+
 ## Access and ingress model
 
 - pyrite services are consumed privately over tailnet by gatekeeper.
