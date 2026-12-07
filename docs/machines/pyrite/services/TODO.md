@@ -20,11 +20,6 @@ Note: workstation platform tasks (Wayland, boot, kernel tuning, tunnel operation
   - [ ] Attach persistent library storage path on pyrite
   - [ ] Validate hardware acceleration path for thumbnails/transcoding
 
-- [ ] Vaultwarden
-  - [ ] Decide host location: pyrite vs existing gatekeeper deployment
-  - [ ] If pyrite-hosted, add nginx reverse proxy route via gatekeeper
-  - [ ] Configure admin token handling and backup/restore test
-
 - [ ] GitHub alternative
   - [ ] Choose platform: Forgejo or Gitea
   - [ ] Plan repo storage path and backup retention
@@ -49,7 +44,7 @@ Note: workstation platform tasks (Wayland, boot, kernel tuning, tunnel operation
 
 - [ ] Auth and security baseline
   - [ ] MFA policy and admin account hardening
-  - [ ] Secret placement in Vaultwarden and .env template updates
+  - [ ] Secret placement policy (no central store today; .env template discipline)
   - [ ] Rate limiting and security headers for public endpoints
 
 - [ ] Pyrite capacity planning
@@ -59,6 +54,8 @@ Note: workstation platform tasks (Wayland, boot, kernel tuning, tunnel operation
 
 ## Existing pyrite core services (for context)
 
-- llama.cpp (8502)
-- PostgreSQL (5432)
-- nixx (8000)
+- llama.cpp router (8502) + litellm (8502/8505) — see services/inference.md
+- PostgreSQL (5432) + pgAdmin (8088)
+- JupyterLab (47302)
+- SearXNG (8888, loopback + tailnet) — see services/searxng.md
+- Jobsearch dashboard (8790), Jobapp VNC (6080)

@@ -43,7 +43,7 @@ Jitsi Meet + Forgejo sections verified live 2026-11-27.
 | git.perdrizet.org | `127.0.0.1:3300` | active | Forgejo web / Smart HTTP (LFS up to 1024m, buffering off) |
 | nixx.perdrizet.org | `100.64.0.2:8000` | configured | pyrite service currently inactive |
 | staging.perdrizet.org | `100.64.0.1:8003` | **down** | auth-gated logkeep staging; `logkeep-staging`/`logkeep-postgres-staging` containers exited since ~2026-10-30, nothing listens on `:8003` (auth returns 401, upstream would 502) |
-| site-staging.perdrizet.org | static root | configured | staging static site endpoint |
+| site-staging.perdrizet.org | static root | configured | staging static site endpoint; **no public DNS A record** (2026-12-06) — tailnet `100.64.0.1:8008` is the real access path |
 | code.perdrizet.org | `100.64.0.2:47301` | configured | inactive endpoint; not part of active pyrite service model |
 
 ## Tailnet-only HTTP listeners (nginx, `100.64.0.1`)

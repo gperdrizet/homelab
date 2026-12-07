@@ -1,68 +1,31 @@
 # Secrets management
 
-> **Status: partly aspirational.** Vaultwarden is **planned but not yet deployed**. Today,
-> infrastructure secrets live only in on-host `.env` files on each server (for example
-> `/srv/infra/.env` on gatekeeper) - there is no central secret store or backup yet. Treat the
-> on-host `.env` files as the source of truth and back them up manually until Vaultwarden is
-> stood up. The sections below describe the intended end state; notes call out today's reality.
+Current state, re-verified **2026-12-06**.
 
-All secrets (passwords, API keys, tokens, and credentials) are managed through
-two complementary systems. **No secrets are ever committed to this or any other repo.**
+!!! important "No central secret store — and none planned"
+    There is **no** Vaultwarden (or any other central secret manager) running
+    anywhere in the fleet, and it is no longer on the roadmap. Earlier versions
+    of this page described a two-layer Vaultwarden design; that was aspirational
+    and has been removed. On-host `.env` files are the only truth.
 
----
+## Where secrets actually live (verified 2026-12-06)
 
-## Layer 1: Personal passwords and logins
+| Type | Location today |
+|------|----------------|
+| Infrastructure credentials (Grafana admin, SMTP, app DBs) | on-host `.env` files, e.g. `/srv/infra/.env` on gatekeeper (`chmod 600`); rendered into `/srv/infra/configs/alertmanager.yml` by `render-alertmanager.sh` |
+| Per-project secrets | `.env` / `.env.production` / `.env.staging` next to each deployment (compose dirs, `/srv/infra/`) |
+| Committed templates | `.env.template` files in project repos (names + placeholders only — **never values**) |
+| CI/CD credentials | GitHub repo/org settings (Actions secrets) |
+| Personal logins | outside this repo entirely (owner-managed) |
 
-**Tool:** [Vaultwarden](https://github.com/dani-garcia/vaultwarden) (self-hosted Bitwarden-compatible server)  
-**Status:** planned - not yet deployed  
-**Intended host:** gatekeeper (Docker container)  
-**Access (once deployed):** Bitwarden browser extension, mobile app, or CLI (`bw`)  
-**Setup:** `vaultwarden/` (template compose file in this directory; not yet running)  
+Repo convention unchanged: **no secret values are ever committed to this or
+any repo**; only `.env.template` files.
 
-Covers: Gmail, GitHub, domain registrar, cloud provider accounts, SSH passphrases, and
-any other personal login.
+## Known risk (accepted, explicit)
 
----
-
-## Layer 2: Infrastructure secrets (per-project)
-
-Each project follows the `.env.template` pattern:
-
-- `.env.template`: committed to the project repo. Contains all variable names with
-  placeholder values and comments explaining each secret.
-- `.env` / `.env.production` / `.env.staging`: **not committed** (in `.gitignore`).
-  Contains real values. Stored on the server. **Today** this on-host copy is the only one -
-  back it up manually. **Planned:** mirror each to Vaultwarden as a secure note.
-
-**Intended:** Vaultwarden becomes the single source of truth for `.env` values, so a rebuilt
-server can recover everything. **Today:** there is no central store - secrets exist only in the
-on-host `.env` files, and are lost on rebuild unless separately backed up.
-
-### Secrets inventory
-
-A master list of all infrastructure secrets (by project, not their values) will be
-maintained as a secure note in Vaultwarden once it is deployed. Until then, no such
-central inventory exists - secrets live only in on-host `.env` files.
-
----
-
-## What goes where
-
-This is the **target** model. "Vaultwarden" entries are where each secret *will* live once it
-is deployed; today those secrets live in on-host `.env` files (or the app/service itself).
-
-| Type | Tool (target) |
-|------|------|
-| Gmail, GitHub, domain logins | Vaultwarden (planned) |
-| SSH keys | `~/.ssh/` + passphrase in Vaultwarden (planned) |
-| VPS `.env` files (API keys, DB passwords) | `.env` on server (Vaultwarden backup planned) |
-| GitHub Actions secrets | GitHub repo settings |
-| Stripe keys | Vaultwarden (planned) |
-| Grafana admin password | on-host `/srv/infra/.env` on gatekeeper (Vaultwarden planned) |
-
----
-
-## Vaultwarden (planned)
-
-Vaultwarden is not yet running. See `vaultwarden/docker-compose.yml` (in this directory) for the
-intended Docker compose setup; deploying it is a tracked TODO.
+- **Rebuild = loss risk.** `.env` files are not backed up off-host anywhere.
+  A rebuilt host cannot recover its secrets unless the files were manually
+  copied. If a central store is ever adopted, this page is where it gets
+  documented — until then, treat `/srv/infra/.env` (gatekeeper) and the
+  per-project `.env` files as load-bearing and copy them into your
+  personal password storage.

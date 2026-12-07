@@ -1,84 +1,47 @@
 # Backups
 
-Backup strategy for all homelab machines and data.
+Backup **current state** for all homelab machines and data, re-verified
+**2026-12-06**.
 
----
+!!! important "No unified backup tool"
+    There is no restic anywhere in the fleet (verified 2026-12-06: no `restic`
+    binary on pyrite; never installed on the other hosts either). Earlier
+    versions of this page described a restic design that was never implemented
+    — it has been removed. Real coverage today is a handful of `pg_dump` cron
+    jobs and nothing else.
 
-## Tool: restic
-
-[restic](https://restic.net/) handles all backups: deduplication, encryption at rest,
-multiple backend support. One tool, consistent workflow across all sources.
-
----
-
-## Backup targets
-
-**Primary target:** the 15 TB local RAID array on pyrite (`/mnt/arkk`)  
-**Offsite target (interim):** GitHub — every code/config repo is pushed to
-`gperdrizet/*` on GitHub, so repo-class data has an offsite copy (owner
-agreement 2026-12-01). Research still open for non-repo data (Backblaze B2,
-Wasabi S3, or similar).
-
-!!! warning "Backup topology changed"
-    With the array now local to pyrite, backups of **pyrite host data** no
-    longer have an independent target — a disk/fire event on pyrite takes both.
-    Offsite (restic → B2/Wasabi) remains the priority gap for non-repo data.
-    Repo-class data is covered by GitHub. Backups of gatekeeper databases over
-    the network still work as documented.
-
-## What is actually running (verified 2026-11-19)
+## What is actually running
 
 | Job | Where | Detail |
 |-----|-------|--------|
-| `0 2 * * * /srv/backups/backup-databases.sh` | gatekeeper cron | `docker exec … pg_dump | gzip` for **logkeep + logkeep_staging** DBs; ~313 daily dumps retained on gatekeeper itself, no offsite copy, bench/feedback/bug-hunter DBs **not** covered |
+| `0 2 * * * /srv/backups/backup-databases.sh` | gatekeeper cron | `docker exec … pg_dump \| gzip` for **logkeep + logkeep_staging** DBs; daily dumps retained on gatekeeper itself, no offsite copy, bench/feedback/bug-hunter DBs **not** covered |
 | `0 3 * * * /srv/infra/scripts/backup-healthcheck.sh` | gatekeeper cron | checks the above; log at `/var/log/backup-healthcheck.log` |
-| `0 3 * * * /opt/postgreSQL-server/scripts/backup.sh` | pyrite cron | `pg_dumpall \| gzip` of the multi-tenant postgres DB (30-day retention) → `/mnt/arkk/postgreSQL-server/backups/`; log at `/mnt/arkk/postgreSQL-server/backups/backup.log`. **No restic and no other cron backups on pyrite** — host data + 15 TB array otherwise have zero backups |
+| `0 3 * * * /opt/postgreSQL-server/scripts/backup.sh` | pyrite cron | `pg_dumpall \| gzip` of the multi-tenant postgres DB (30-day retention) → `/mnt/arkk/postgreSQL-server/backups/`; log at `/mnt/arkk/postgreSQL-server/backups/backup.log`. Fresh dumps confirmed 2026-12-05 and 2026-12-06 |
 | — | ethics-gradient / the-educator | nothing; Minecraft world unprotected |
 
----
+All three cron entries verified live in `crontab -l` on 2026-12-06.
 
-## Sources
+## Targets
 
-### gatekeeper
+- **Primary:** the 15 TB local RAID array on pyrite (`/mnt/arkk`) — which is
+  also the host being backed up for the postgres dumps (same-host copies).
+- **Offsite (repo-class only):** every code/config repo is pushed to
+  `gperdrizet/*` on GitHub, so repo-class data has an offsite copy (owner
+  agreement 2026-12-01).
 
-| Data | Method | Frequency |
-|------|--------|-----------|
-| PostgreSQL databases (logkeep, bench, etc.) | `pg_dump` → gzip → rsync to pyrite | Daily 2 AM (existing cron) |
-| `/opt/` application data | restic | TBD |
-| `/srv/infra/data/` (Prometheus, Grafana, Loki) | restic | TBD |
+!!! warning "Backup topology"
+    With the array now local to pyrite, backups of **pyrite host data** have
+    no independent target — a disk/fire event on pyrite takes both.
+    Offsite for non-repo data remains the priority gap.
 
-Existing backup script: `/srv/backups/backup-databases.sh` (7-day retention, synced to pyrite)
+## Gaps (explicit, current)
 
-### pyrite
-
-| Data | Method | Frequency |
-|------|--------|-----------|
-| `~/Documents`, `~/Photos` | restic → `/mnt/arkk` | TBD |
-| Project repos (`~/code/`) | git push → GitHub | covered (offsite = GitHub) |
-| llama.cpp model weights | restic → `/mnt/arkk` (large, infrequent) | TBD |
-
----
-
-## restic quickstart (reference)
-
-```bash
-# Initialize a new repo on the pyrite array (run once)
-restic -r /mnt/arkk/backups/pyrite init
-
-# Run a backup
-restic -r /mnt/arkk/backups/pyrite backup ~/Documents ~/Photos
-
-# List snapshots
-restic -r /mnt/arkk/backups/pyrite snapshots
-
-# Restore latest snapshot
-restic -r /mnt/arkk/backups/pyrite restore latest --target /tmp/restore
-```
-
-Passwords for restic repos are stored in Vaultwarden. See [secrets/README.md](../secrets/README.md).
-
----
-
-## Scripts
-
-<!-- TODO: add restic wrapper scripts here -->
+- **pyrite host data + the 15 TB array**: zero backups (only the postgres
+  dumps land there, not the array itself).
+- `~/Documents`, `~/Photos`, llama.cpp model weights: no backup.
+- gatekeeper `/opt/` app data and `/srv/infra/data/` (Prometheus, Grafana,
+  Loki): no backup.
+- gatekeeper DB dumps: gatekeeper-only retention, no offsite copy.
+- ethics-gradient and the-educator (incl. the Minecraft world): nothing.
+- `.env` secret files: no off-host copy anywhere — see
+  [secrets/README.md](../secrets/README.md).

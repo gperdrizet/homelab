@@ -2,8 +2,10 @@
 
 Every running service, its host, ports, and ingress path. Audited against live
 containers/units on **2026-11-20**; Jitsi Meet and Forgejo added after live
-verification on **2026-11-27**. Each service has its own page; stub pages
-are marked.
+verification on **2026-11-27**; full-fleet re-audit on **2026-12-06**
+(docker/systemd inventories on all hosts, every public endpoint curled,
+tailscale status, live nginx vhosts — all rows confirmed accurate; SearXNG
+added same day). Each service has its own page; stub pages are marked.
 
 ## Public services (ingress on gatekeeper nginx)
 
@@ -41,9 +43,17 @@ are marked.
 
 - **nixx** — nginx config `nixx.conf` still present on gatekeeper (proxies
   `100.64.0.2:8000/8001`); no backend running on pyrite (verified dead
-  2026-11-20).
+  2026-11-20 and again 2026-12-06 — nothing listens on pyrite:8000/8001).
+  Public DNS still resolves nixx.perdrizet.org → gatekeeper; HTTPS answers
+  301 → `/app/`, which then has no upstream.
+- **site-staging.perdrizet.org** — nginx vhost present, but **no public DNS A
+  record** (dig verified 2026-12-06): the name only resolves via hosts entries
+  / inside DNS that carries it. The tailnet listener `100.64.0.1:8008` serves
+  the staging static root (403 anonymous). See [web-apps](web-apps.md).
 - **code.perdrizet.org** — vhost present on gatekeeper nginx proxying
-  `100.64.0.2:47301` (legacy OpenVSCode path); nothing listens on pyrite:47301.
+  `100.64.0.2:47301` (legacy OpenVSCode path); nothing listens on pyrite:47301
+  (verified 2026-12-06). The vhost's `auth_basic "VS Code - pyrite"` answers
+  401 to anonymous requests; past auth it would 502.
 - **LogKeep staging** — `staging.perdrizet.org` auth-gates (401) to upstream
   `logkeep_staging` (`100.64.0.1:8003`), but `logkeep-staging` +
   `logkeep-postgres-staging` containers are **exited since ~2026-10-30**; the

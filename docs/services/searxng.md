@@ -52,8 +52,9 @@ tailnet clients           ─▶ 100.64.0.2:8888 ─┘
 
 !!! note "Secret"
     `server.secret_key` lives in the live `settings.yml` (kept out of git per
-    repo convention). Single-host, non-public instance — no rotation pressure,
-    but it is not in Vaultwarden.
+    repo convention). Single-host, non-public instance — no rotation pressure.
+    There is no central secret store (see
+    [secrets](../secrets/README.md)).
 
 ## OpenClaw integration
 

@@ -27,8 +27,9 @@ platform posture only. Start with the [service inventory](services/README.md).
 
 - **Private by default** — services live on the tailnet; public ingress terminates
   on gatekeeper only.
-- **Secrets stay out of git** — `.env.template` committed, real values in
-  Vaultwarden. See [secrets management](secrets/README.md).
+- **Secrets stay out of git** — `.env.template` committed, real values only
+  in on-host `.env` files (no central store). See
+  [secrets management](secrets/README.md).
 - **Docs track current state** — inventory pages describe active infrastructure,
   not migration history.
 - **Service pages name their host** — services may move machines; the page

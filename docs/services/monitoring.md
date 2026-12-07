@@ -6,6 +6,18 @@ centralization pass. Re-verified 2026-11-20: scrape jobs/targets still match
 this page; the dashboard table below reflects the LogKeep merge and the new
 "Gatekeeper: system resources" dashboard.
 
+!!! warning "2026-12-06 re-audit: Prometheus had been down ~22 h unalerted"
+    Found `monitoring-prometheus` cleanly stopped (exit 0) since
+    2026-12-05 20:43 UTC — a manual/compose stop whose `unless-stopped` policy
+    persisted through the 2026-12-06 host reboot. Started it; **28/28 targets
+    up** afterward. On the same pass, ethics-gradient `obs-cadvisor` was found
+    exited since the Dec 4 reboot (`exit 128`, no auto-restart) and was
+    started. Structural gap: **nothing watches Prometheus itself** — when it
+    is down, no alerts fire and Grafana panels silently go flat. An external
+    watchdog (e.g. blackbox `InstanceUp` from a second plane, or a cron
+    `curl :9090/-/healthy` + Alertmanager push from the host) is the obvious
+    fix; not yet built.
+
 ## Architecture
 
 **Single plane — gatekeeper** (compose:

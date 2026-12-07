@@ -66,7 +66,9 @@ The VPS host port `127.0.0.1:5432` belongs to logkeep's postgres, not bench.
   ~2026-10-30, nothing listens on `:8003`; the vhost's auth gate answers 401
   before the (would-be 502) proxy.
 - `site-staging.perdrizet.org` — static staging root (plus tailnet listener
-  `100.64.0.1:8008`)
+  `100.64.0.1:8008`, live 2026-12-06, 403 anonymous). Note: the public name
+  has **no DNS A record** (dig verified 2026-12-06) — the vhost is only
+  reachable via hosts entries; the tailnet listener is the real access path.
 
 TODO (stub-level): per-app repos, deploy pipelines, and backup schedules are
 not yet documented here.
