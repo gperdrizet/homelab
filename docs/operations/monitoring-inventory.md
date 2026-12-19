@@ -23,7 +23,8 @@ inventory on both hosts)
   - exporters expose Prometheus metrics (`/metrics`)
   - nginx and container logs are written to files/json logs
 2. Collection:
-  - Prometheus scrapes metrics on a fixed interval (15s)
+  - Prometheus scrapes metrics on a fixed interval (15 s default; 60 s on the
+    blackbox probe and nginx jobs since 2026-12-19)
   - Promtail tails logs and pushes them to Loki (gatekeeper logs only)
   - Blackbox exporter probes HTTPS endpoints for reachability/TLS health and
     tailnet TCP ports for liveness

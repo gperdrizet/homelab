@@ -28,7 +28,7 @@ is authoritative; edit repo → scp → `curl -X POST :9090/-/reload`).
 
 | Component | Bind | Notes |
 |-----------|------|-------|
-| Prometheus (30 d retention) | `127.0.0.1:9090` | 15 s scrape; `--web.enable-lifecycle` on |
+| Prometheus (30 d retention) | `127.0.0.1:9090` | 15 s scrape (60 s on blackbox probe + nginx jobs since 2026-12-19); `--web.enable-lifecycle` on |
 | Grafana | `127.0.0.1:3000` | public via grafana.perdrizet.org; SMTP notifications; dashboards file-provisioned from `/srv/infra/configs/grafana-dashboards/` |
 | Alertmanager | `127.0.0.1:9093` | email routing (critical 4 h repeat / warning 12 h); config rendered from the [repo template](../machines/gatekeeper/configs/alertmanager.yml.template) by [render-alertmanager.sh](../machines/gatekeeper/scripts/render-alertmanager.sh) — SMTP credential values live only in host `/srv/infra/.env` |
 | Loki + Promtail | `127.0.0.1:3100` | tails `/var/log` + docker container logs **on gatekeeper only** |
@@ -63,6 +63,14 @@ scraped centrally; its dashboard migrated to the central Grafana as
 Policy: inference is monitored **at the gateway** (the LiteLLM router) — no
 per-node llama.cpp scrapers or proxies. The ethics model server gets a TCP
 liveness probe only.
+
+Traffic-noise pass (2026-12-19): blackbox probe + nginx exporter jobs moved to
+`scrape_interval: 60s` and the blackbox HTTP modules set `no_follow_redirects:
+true` (`http_2xx` now accepts 3xx at the root hop) — the 15 s probes were
+following redirect chains and generating ~80 k internal requests/day, most of
+what the Gatekeeper traffic dashboard counted. The traffic dashboard's nginx
+panels exclude the monitoring sources (`remote_addr!~"172.22.0.4|172.22.0.5"`)
+so they show user traffic only.
 
 ## Alerts (alert-rules.yml)
 

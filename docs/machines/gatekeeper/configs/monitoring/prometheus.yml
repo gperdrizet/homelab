@@ -78,6 +78,7 @@ scrape_configs:
 
   # Nginx Metrics
   - job_name: 'nginx'
+    scrape_interval: 60s
     static_configs:
       - targets: ['monitoring-nginx-exporter:9113']
         labels:
@@ -94,6 +95,7 @@ scrape_configs:
 
   # SSL Certificate Monitoring - sites that return 2xx
   - job_name: 'ssl-certs'
+    scrape_interval: 60s
     metrics_path: /probe
     params:
       module: [http_2xx]
@@ -114,6 +116,7 @@ scrape_configs:
 
   # SSL Certificate Monitoring - sites with non-2xx responses (auth/API roots)
   - job_name: 'ssl-certs-reachable'
+    scrape_interval: 60s
     metrics_path: /probe
     params:
       module: [http_reachable]
@@ -171,6 +174,7 @@ scrape_configs:
           instance: 'pyrite'
 
   - job_name: 'blackbox-tailnet'
+    scrape_interval: 60s
     metrics_path: /probe
     params:
       module: [tcp_connect]
