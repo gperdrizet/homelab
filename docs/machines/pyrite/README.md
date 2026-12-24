@@ -27,8 +27,9 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.
 
 ## Role
 
-- Primary inference host: llama.cpp container + **LiteLLM router** on `:8502`
-  → [inference service page](../../services/inference.md)
+- Primary inference host: **Scream/Strata (q4e)** engine container +
+  **LiteLLM router** on `:8502` (the llama.cpp `llama-cuda` container was
+  sunset 2026-12-23 — stopped artifact) → [inference service page](../../services/inference.md)
 - Multi-tenant PostgreSQL — [postgres](../../services/postgres.md)
 - JupyterLab — [jupyterlab](../../services/jupyterlab.md)
 - Exporters for the central monitoring stack (node, cadvisor, dcgm, smartctl,
@@ -43,8 +44,9 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.
 - Tailscale is the canonical private path; public ingress terminates on
   gatekeeper and proxies to `100.64.0.2`.
 - Most service containers deliberately bind `100.64.0.2` (tailnet-only).
-  LiteLLM binds `0.0.0.0:8502` on purpose (LAN + tailnet); the main llama-cuda
-  container publishes **no** host port.
+  LiteLLM binds `0.0.0.0:8502` on purpose (LAN + tailnet); the active engine
+  container (`scream-q4e`) publishes **no** inference host port — only its
+  metrics endpoint, tailnet-only on `100.64.0.2:8081`.
 
 ## Operational notes
 

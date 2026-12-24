@@ -73,7 +73,8 @@ Exit code 0 with no output = healthy and silent.
   plain `tailscale ping` only proves the disco path. See
   [tailnet conventions](../network/tailnet.md).
 - **Docker is batched, never unattended.** Container restarts are disruptive;
-  on pyrite a docker restart also takes down the inference stack (`llama-cuda`).
+  on pyrite a docker restart also takes down the inference stack (`scream-q4e`,
+  the active engine; the sunset `llama-cuda` is stopped anyway).
   Apply in a monthly window: gatekeeper first (fewer dependants), pyrite last,
   with a heads-up on the day.
 - **Non-security distro updates** (point releases, non-security `jammy`/`noble`

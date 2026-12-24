@@ -31,7 +31,7 @@ added same day). Each service has its own page; stub pages are marked.
 |---------|------|------|------|
 | LiteLLM router | [inference](inference.md) | pyrite | `0.0.0.0:8502` |
 | SearXNG (OpenClaw web search) | [searxng](searxng.md) | pyrite | `127.0.0.1:8888` + `100.64.0.2:8888` |
-| llama.cpp inference (main) | [inference](inference.md) | pyrite | `llama-cuda` container, `llm-network` only (no host port) |
+| Scream/Strata inference (main) | [inference](inference.md) | pyrite | `scream-q4e` container, `llm-network` only (metrics tailnet-only `:8081`) |
 | llama.cpp inference (utility) | [inference](inference.md) | ethics-gradient | `0.0.0.0:8080` |
 | PostgreSQL + pgAdmin | [postgres](postgres.md) | pyrite | `100.64.0.2:5432`, pgAdmin `100.64.0.2:8088` |
 | Jobsearch dashboard | (stub) | pyrite | `100.64.0.2:8790` |

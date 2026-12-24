@@ -392,3 +392,52 @@ groups:
         annotations:
           summary: "Pyrite rasdaemon metrics exporter is stale"
           description: "No fresh rasdaemon metrics export for over 30 minutes (rasdaemon-metrics.timer may be broken). The rasdaemon DB may still be fine, but new events are not being exported."
+
+  # --- inference (added 2026-12-23: strata engine metrics + the gateway router)
+  - name: inference_alerts
+    interval: 30s
+    rules:
+      # The LiteLLM router is the single front door for all Promptly traffic.
+      - alert: InferenceRouterDown
+        expr: up{job="litellm-router"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: inference
+        annotations:
+          summary: "LiteLLM router (Promptly front door) is down"
+          description: "The litellm-router metrics target on pyrite has been unreachable for 2 minutes. All Promptly inference traffic is affected. Check: docker ps litellm-router; journalctl -u docker."
+
+      # Strata engine container/metrics endpoint gone = engine crashed or container stopped.
+      - alert: ScreamEngineDown
+        expr: up{job="scream-q4e"} == 0
+        for: 3m
+        labels:
+          severity: critical
+          component: inference
+        annotations:
+          summary: "Scream/Strata engine on pyrite is down"
+          description: "The scream-q4e metrics endpoint (100.64.0.2:8081) has been unreachable for 3 minutes. The engine container may have crashed or been stopped. Check: docker ps scream-q4e; /opt/scream/data/logs/q4e.log."
+
+      # Engine up but the model is not loaded and stays unloaded (a cold load takes ~3 min,
+      # so 5m means something is actually wrong: failed load, OOM, or engine stuck).
+      - alert: ScreamModelUnloaded
+        expr: strata:model_loaded == 0
+        for: 5m
+        labels:
+          severity: warning
+          component: inference
+        annotations:
+          summary: "Scream engine is up but the model has been unloaded for 5 minutes"
+          description: "strata:model_loaded has been 0 for 5 minutes on pyrite. A cold load takes ~3 minutes, so this indicates a failed load or a stuck engine. Check /opt/scream/data/logs/q4e.log and dmesg for Xid errors."
+
+      # P100s throttle around 83-92 C; sustained 85+ means cooling or a runaway load.
+      - alert: PyriteGPUTempHigh
+        expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-gpu-pyrite"} > 85
+        for: 10m
+        labels:
+          severity: warning
+          component: gpu
+        annotations:
+          summary: "Pyrite GPU {{ $labels.device }} above 85C for 10 minutes"
+          description: "GPU temperature is {{ $value | printf \"%.0f\" }}C on {{ $labels.device }} (pyrite). P100s throttle near 83-92C. Check airflow/fans and nvidia-smi for the offending process."

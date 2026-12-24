@@ -156,6 +156,9 @@ Active jobs (all targets up as of 2026-11-19):
 - `bench-postgres-exporter`
 - `pyrite-postgres-exporter` (`100.64.0.2:9187`)
 - `litellm-router` (`100.64.0.2:8505`, `metrics_path: /metrics/`)
+- `scream-q4e` (`100.64.0.2:8081`, `metrics_path: /metrics/prometheus`) —
+  added 2026-12-23: Strata/q4e engine internals on pyrite (tailnet-only
+  publish of the container's `:8080`; `llamacpp:*` + `strata:*` metrics)
 - `node-exporter-lan` (`100.64.0.2:9100`, `100.64.0.5:9100`)
 - `cadvisor-lan` (`100.64.0.2:8180`, `100.64.0.5:8180`)
 - `dcgm-gpu-pyrite` (`100.64.0.2:9400`)
@@ -195,6 +198,13 @@ timeseries; endpoint views with/without 404s → one Top API Endpoints
   panel), so it was deleted and the old uid removed from Grafana.
 - `promptly-traffic-dashboard.json` (aka "Promptly: gateway traffic",
   uid `promptly-gateway-traffic`)
+- `scream-q4e-engine.json` (aka "Scream engine (q4e)",
+  uid `scream-q4e-engine`) — added 2026-12-23. 8 panels off the
+  `scream-q4e` scrape: stats (model loaded, decode tok/s, MTP draft
+  acceptance, requests in flight) + timeseries (throughput decode/prompt-read/
+  cache-hit, MTP acceptance over time, request rate + queue, GPU temp
+  context). Every query pinned to `job="scream-q4e"` (GPU-temp panel to
+  `job="dcgm-gpu-pyrite"`).
 - `homelab-monitoring-overview.json`
 - `postgres-main-overview.json` (aka "PostgreSQL: main database (pyrite)",
   uid `postgres-main-overview`)
@@ -305,9 +315,10 @@ Live groups: `logkeep_alerts`, `container_health_alerts` (gatekeeper names
 only), `postgresql_alerts`, `ssl_certificate_alerts`, `traffic_alerts`,
 **`pyrite_storage_alerts`** (added 2026-11-19, deliberately minimal — only hard
 failure / almost-full conditions, no resync-progress or per-attribute SMART
-noise), and **`rasdaemon_alerts`** (added 2026-12-02 — pyrite MCE/EDAC
+noise), **`rasdaemon_alerts`** (added 2026-12-02 — pyrite MCE/EDAC
 hardware-error events via the rasdaemon → node_exporter textfile pipeline,
-plus monitoring-of-monitoring for that pipeline):
+plus monitoring-of-monitoring for that pipeline), and **`inference_alerts`**
+(added 2026-12-23 — the Promptly inference path + pyrite GPU temps):
 
 | Alert | Severity | Expression (simplified) | `for` |
 |-------|----------|-------------------------|-------|
@@ -326,6 +337,15 @@ plus monitoring-of-monitoring for that pipeline):
 | `PyriteMemoryCorrectableSpike` | warning | `> 30` corrected MCE/h sustained | 1 h |
 | `RasdaemonExporterStale` | warning | textfile export older than 30 min (`rasdaemon-metrics.timer` broken) | 15 m |
 
+`inference_alerts` (added 2026-12-23):
+
+| Alert | Severity | Expression (simplified) | `for` |
+|-------|----------|-------------------------|-------|
+| `InferenceRouterDown` | critical | `up{job="litellm-router"} == 0` (Promptly front door unreachable) | 2 m |
+| `ScreamEngineDown` | critical | `up{job="scream-q4e"} == 0` (Strata/q4e metrics endpoint gone) | 3 m |
+| `ScreamModelUnloaded` | warning | `strata:model_loaded == 0` (engine up, model not loaded; cold load ~3 min so 5 m = failed/stuck) | 5 m |
+| `PyriteGPUTempHigh` | warning | `DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-gpu-pyrite"} > 85` (P100 throttle ~83–92 °C) | 10 m |
+
 Routing: critical → `email-critical` (4 h repeat), warning → `email-alerts`
 (12 h repeat), both to george@perdrizet.org. Every expression was validated
 against live central Prometheus before deploy (all returned the expected
@@ -339,10 +359,10 @@ already receives.
 
 ## Open tasks
 
-1. Alert rules for the *remaining* new targets: inference alive/TTFT/failure
-   rate, GPU temps, ethics host, backup freshness. (Storage rules live since
-   2026-11-19; root disk already covered by the generic rules. Optional
-   future: SMART `reallocated/pending sector` growth as an early-warning
+1. Alert rules for the *remaining* new targets: ethics host down, backup
+   freshness. (Storage rules live since 2026-11-19; inference + GPU-temp rules
+   live since 2026-12-23; root disk already covered by the generic rules.
+   Optional future: SMART `reallocated/pending sector` growth as an early-warning
    signal before `smart_status` flips — deliberately not added to keep the
    alert set minimal.)
 2. Ship pyrite/ethics logs to Loki if log coverage there matters.

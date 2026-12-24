@@ -146,6 +146,20 @@ scrape_configs:
           service: 'litellm'
           instance: 'pyrite'
 
+  # --- engine-internal metrics: Scream/Strata (q4e) on pyrite, added 2026-12-23
+  # Strata serves /metrics/prometheus (llama.cpp-compatible names + strata:*
+  # metrics: MTP draft accept rate, model_loaded, requests_total). Published
+  # tailnet-only as 100.64.0.2:8081 (container :8080); same policy as the
+  # LiteLLM metrics port: no auth, never 0.0.0.0.
+  - job_name: 'scream-q4e'
+    metrics_path: /metrics/prometheus
+    static_configs:
+      - targets: ['100.64.0.2:8081']
+        labels:
+          service: 'scream'
+          engine: 'q4e'
+          instance: 'pyrite'
+
   # --- hardware / containers (exporters deployed 2026-11-19)
   - job_name: 'node-exporter-lan'
     static_configs:
@@ -184,7 +198,7 @@ scrape_configs:
           - '100.64.0.2:5432'
           - '100.64.0.2:47302'
           - '100.64.0.5:8080'
-          - '10.1.10.204:25565'
+          - '100.64.0.3:25565'
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
