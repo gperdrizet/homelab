@@ -97,8 +97,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Decode & prompt processing speed (tok/s)",
-      "description": "Speed while actively working: tokens divided by actual processing time. Lines gap during idle (no data) rather than averaging in zeros.",
+      "title": "Decode speed (tok/s)",
+      "description": "Decode speed while actively generating: tokens divided by actual generation time. Line gaps during idle (no data) rather than averaging in zeros.",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
       "targets": [
@@ -107,9 +107,24 @@
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
           "expr": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m]) / rate(llamacpp:tokens_predicted_seconds_total{job=\"scream-q4e\"}[5m])",
           "legendFormat": "decode (while generating)"
-        },
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Prompt processing speed (tok/s)",
+      "description": "Prompt processing speed while actively reading: prompt tokens divided by actual read time. Line gaps during idle (no data) rather than averaging in zeros.",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
         {
-          "refId": "B",
+          "refId": "A",
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
           "expr": "rate(llamacpp:prompt_tokens_total{job=\"scream-q4e\"}[5m]) / rate(llamacpp:prompt_seconds_total{job=\"scream-q4e\"}[5m])",
           "legendFormat": "prompt processing (while reading)"
@@ -126,7 +141,7 @@
       "type": "timeseries",
       "title": "MTP draft acceptance over time",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
       "targets": [
         {
           "refId": "A",
@@ -191,7 +206,7 @@
       "type": "timeseries",
       "title": "GPU temperature (context)",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
       "targets": [
         {
           "refId": "A",
@@ -212,7 +227,7 @@
       "title": "Prompt cache hits (tok/s)",
       "description": "Prompt tokens served from cache. Split out from Throughput because cache-hit spikes dominate the scale and hide decode / prompt-read.",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 8 },
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
       "targets": [
         {
           "refId": "A",
