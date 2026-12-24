@@ -19,9 +19,9 @@
         {
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m])",
+          "expr": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m]) > 0",
           "instant": true,
-          "query": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m])"
+          "query": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m]) > 0"
         }
       ],
       "fieldConfig": {
@@ -40,9 +40,9 @@
         {
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "rate(strata:drafts_accepted_total{job=\"scream-q4e\"}[5m]) / rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m])",
+          "expr": "(rate(strata:drafts_accepted_total{job=\"scream-q4e\"}[5m]) / rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m])) and (rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m]) > 0)",
           "instant": true,
-          "query": "rate(strata:drafts_accepted_total{job=\"scream-q4e\"}[5m]) / rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m])"
+          "query": "(rate(strata:drafts_accepted_total{job=\"scream-q4e\"}[5m]) / rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m])) and (rate(strata:drafts_offered_total{job=\"scream-q4e\"}[5m]) > 0)"
         }
       ],
       "fieldConfig": {
