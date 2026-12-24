@@ -97,21 +97,22 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Throughput (tok/s)",
+      "title": "Decode & prompt processing speed (tok/s)",
+      "description": "Speed while actively working: tokens divided by actual processing time. Lines gap during idle (no data) rather than averaging in zeros.",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
       "targets": [
         {
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m])",
-          "legendFormat": "decode"
+          "expr": "rate(llamacpp:tokens_predicted_total{job=\"scream-q4e\"}[5m]) / rate(llamacpp:tokens_predicted_seconds_total{job=\"scream-q4e\"}[5m])",
+          "legendFormat": "decode (while generating)"
         },
         {
           "refId": "B",
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "rate(llamacpp:prompt_tokens_total{job=\"scream-q4e\"}[5m])",
-          "legendFormat": "prompt read"
+          "expr": "rate(llamacpp:prompt_tokens_total{job=\"scream-q4e\"}[5m]) / rate(llamacpp:prompt_seconds_total{job=\"scream-q4e\"}[5m])",
+          "legendFormat": "prompt processing (while reading)"
         }
       ],
       "fieldConfig": {
