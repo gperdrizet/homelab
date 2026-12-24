@@ -10,37 +10,11 @@
   "templating": { "list": [] },
   "panels": [
     {
-      "id": 1,
-      "type": "stat",
-      "title": "Model loaded",
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "strata:model_loaded{job=\"scream-q4e\"}",
-          "instant": true,
-          "query": "strata:model_loaded{job=\"scream-q4e\"}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            { "type": "value", "options": { "0": { "text": "UNLOADED", "color": "red" }, "1": { "text": "LOADED", "color": "green" } } }
-          ],
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
-        },
-        "overrides": []
-      },
-      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
-    },
-    {
       "id": 2,
       "type": "stat",
       "title": "Decode rate (tok/s, 5m)",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 },
       "targets": [
         {
           "refId": "A",
@@ -61,7 +35,7 @@
       "type": "stat",
       "title": "MTP draft acceptance (5m)",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 },
       "targets": [
         {
           "refId": "A",
@@ -82,7 +56,7 @@
       "type": "stat",
       "title": "Requests in flight",
       "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 4 },
       "targets": [
         {
           "refId": "A",
@@ -116,12 +90,6 @@
           "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
           "expr": "rate(llamacpp:prompt_tokens_total{job=\"scream-q4e\"}[5m])",
           "legendFormat": "prompt read"
-        },
-        {
-          "refId": "C",
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
-          "expr": "rate(llamacpp:prompt_tokens_cached_total{job=\"scream-q4e\"}[5m])",
-          "legendFormat": "prompt cache hit"
         }
       ],
       "fieldConfig": {
@@ -211,6 +179,27 @@
       ],
       "fieldConfig": {
         "defaults": { "unit": "celsius", "min": 0, "max": 100, "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "yellow", "value": 75 }, { "color": "red", "value": 85 } ] } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Prompt cache hits (tok/s)",
+      "description": "Prompt tokens served from cache. Split out from Throughput because cache-hit spikes dominate the scale and hide decode / prompt-read.",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(llamacpp:prompt_tokens_cached_total{job=\"scream-q4e\"}[5m])",
+          "legendFormat": "prompt cache hit"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" } },
         "overrides": []
       },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
