@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -277,6 +277,8 @@
       
         
       
+        
+      
     
     
     
@@ -369,6 +371,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../services/searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2357,7 +2387,8 @@ inventory on both hosts)</p>
 <li>exporters expose Prometheus metrics (<code>/metrics</code>)</li>
 <li>nginx and container logs are written to files/json logs</li>
 <li>Collection:</li>
-<li>Prometheus scrapes metrics on a fixed interval (15s)</li>
+<li>Prometheus scrapes metrics on a fixed interval (15 s default; 60 s on the
+    blackbox probe and nginx jobs since 2026-12-19)</li>
 <li>Promtail tails logs and pushes them to Loki (gatekeeper logs only)</li>
 <li>Blackbox exporter probes HTTPS endpoints for reachability/TLS health and
     tailnet TCP ports for liveness</li>
@@ -2473,6 +2504,9 @@ connection itself. Both must be kept in sync if either datasource is edited.</p>
 - <code>bench-postgres-exporter</code>
 - <code>pyrite-postgres-exporter</code> (<code>100.64.0.2:9187</code>)
 - <code>litellm-router</code> (<code>100.64.0.2:8505</code>, <code>metrics_path: /metrics/</code>)
+- <code>scream-q4e</code> (<code>100.64.0.2:8081</code>, <code>metrics_path: /metrics/prometheus</code>) —
+  added 2026-12-23: Strata/q4e engine internals on pyrite (tailnet-only
+  publish of the container's <code>:8080</code>; <code>llamacpp:*</code> + <code>strata:*</code> metrics)
 - <code>node-exporter-lan</code> (<code>100.64.0.2:9100</code>, <code>100.64.0.5:9100</code>)
 - <code>cadvisor-lan</code> (<code>100.64.0.2:8180</code>, <code>100.64.0.5:8180</code>)
 - <code>dcgm-gpu-pyrite</code> (<code>100.64.0.2:9400</code>)
@@ -2509,6 +2543,13 @@ timeseries; endpoint views with/without 404s → one Top API Endpoints
   panel), so it was deleted and the old uid removed from Grafana.
 - <code>promptly-traffic-dashboard.json</code> (aka "Promptly: gateway traffic",
   uid <code>promptly-gateway-traffic</code>)
+- <code>scream-q4e-engine.json</code> (aka "Scream engine (q4e)",
+  uid <code>scream-q4e-engine</code>) — added 2026-12-23. 8 panels off the
+  <code>scream-q4e</code> scrape: stats (model loaded, decode tok/s, MTP draft
+  acceptance, requests in flight) + timeseries (throughput decode/prompt-read/
+  cache-hit, MTP acceptance over time, request rate + queue, GPU temp
+  context). Every query pinned to <code>job="scream-q4e"</code> (GPU-temp panel to
+  <code>job="dcgm-gpu-pyrite"</code>).
 - <code>homelab-monitoring-overview.json</code>
 - <code>postgres-main-overview.json</code> (aka "PostgreSQL: main database (pyrite)",
   uid <code>postgres-main-overview</code>)
@@ -2604,9 +2645,10 @@ Prometheus (main DB, logkeep, bench).</p>
 only), <code>postgresql_alerts</code>, <code>ssl_certificate_alerts</code>, <code>traffic_alerts</code>,
 <strong><code>pyrite_storage_alerts</code></strong> (added 2026-11-19, deliberately minimal — only hard
 failure / almost-full conditions, no resync-progress or per-attribute SMART
-noise), and <strong><code>rasdaemon_alerts</code></strong> (added 2026-12-02 — pyrite MCE/EDAC
+noise), <strong><code>rasdaemon_alerts</code></strong> (added 2026-12-02 — pyrite MCE/EDAC
 hardware-error events via the rasdaemon → node_exporter textfile pipeline,
-plus monitoring-of-monitoring for that pipeline):</p>
+plus monitoring-of-monitoring for that pipeline), and <strong><code>inference_alerts</code></strong>
+(added 2026-12-23 — the Promptly inference path + pyrite GPU temps):</p>
 <table>
 <thead>
 <tr>
@@ -2686,6 +2728,43 @@ plus monitoring-of-monitoring for that pipeline):</p>
 </tr>
 </tbody>
 </table>
+<p><code>inference_alerts</code> (added 2026-12-23):</p>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Severity</th>
+<th>Expression (simplified)</th>
+<th><code>for</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InferenceRouterDown</code></td>
+<td>critical</td>
+<td><code>up{job="litellm-router"} == 0</code> (Promptly front door unreachable)</td>
+<td>2 m</td>
+</tr>
+<tr>
+<td><code>ScreamEngineDown</code></td>
+<td>critical</td>
+<td><code>up{job="scream-q4e"} == 0</code> (Strata/q4e metrics endpoint gone)</td>
+<td>3 m</td>
+</tr>
+<tr>
+<td><code>ScreamModelUnloaded</code></td>
+<td>warning</td>
+<td><code>strata:model_loaded == 0</code> (engine up, model not loaded; cold load ~3 min so 5 m = failed/stuck)</td>
+<td>5 m</td>
+</tr>
+<tr>
+<td><code>PyriteGPUTempHigh</code></td>
+<td>warning</td>
+<td><code>DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-gpu-pyrite"} &gt; 85</code> (P100 throttle ~83–92 °C)</td>
+<td>10 m</td>
+</tr>
+</tbody>
+</table>
 <p>Routing: critical → <code>email-critical</code> (4 h repeat), warning → <code>email-alerts</code>
 (12 h repeat), both to george@perdrizet.org. Every expression was validated
 against live central Prometheus before deploy (all returned the expected
@@ -2697,10 +2776,10 @@ and ethics-gradient</strong> — that is the existing root-disk coverage the own
 already receives.</p>
 <h2 id="open-tasks">Open tasks<a class="headerlink" href="#open-tasks" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Alert rules for the <em>remaining</em> new targets: inference alive/TTFT/failure
-   rate, GPU temps, ethics host, backup freshness. (Storage rules live since
-   2026-11-19; root disk already covered by the generic rules. Optional
-   future: SMART <code>reallocated/pending sector</code> growth as an early-warning
+<li>Alert rules for the <em>remaining</em> new targets: ethics host down, backup
+   freshness. (Storage rules live since 2026-11-19; inference + GPU-temp rules
+   live since 2026-12-23; root disk already covered by the generic rules.
+   Optional future: SMART <code>reallocated/pending sector</code> growth as an early-warning
    signal before <code>smart_status</code> flips — deliberately not added to keep the
    alert set minimal.)</li>
 <li>Ship pyrite/ethics logs to Loki if log coverage there matters.</li>

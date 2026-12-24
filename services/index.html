@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -279,6 +279,8 @@
       
         
       
+        
+      
     
     
     
@@ -371,6 +373,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2024,8 +2054,10 @@
 <h1 id="service-inventory">Service inventory<a class="headerlink" href="#service-inventory" title="Permanent link">&para;</a></h1>
 <p>Every running service, its host, ports, and ingress path. Audited against live
 containers/units on <strong>2026-11-20</strong>; Jitsi Meet and Forgejo added after live
-verification on <strong>2026-11-27</strong>. Each service has its own page; stub pages
-are marked.</p>
+verification on <strong>2026-11-27</strong>; full-fleet re-audit on <strong>2026-12-06</strong>
+(docker/systemd inventories on all hosts, every public endpoint curled,
+tailscale status, live nginx vhosts — all rows confirmed accurate; SearXNG
+added same day). Each service has its own page; stub pages are marked.</p>
 <h2 id="public-services-ingress-on-gatekeeper-nginx">Public services (ingress on gatekeeper nginx)<a class="headerlink" href="#public-services-ingress-on-gatekeeper-nginx" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2149,10 +2181,16 @@ are marked.</p>
 <td><code>0.0.0.0:8502</code></td>
 </tr>
 <tr>
-<td>llama.cpp inference (main)</td>
+<td>SearXNG (OpenClaw web search)</td>
+<td><a href="searxng/">searxng</a></td>
+<td>pyrite</td>
+<td><code>127.0.0.1:8888</code> + <code>100.64.0.2:8888</code></td>
+</tr>
+<tr>
+<td>Scream/Strata inference (main)</td>
 <td><a href="inference/">inference</a></td>
 <td>pyrite</td>
-<td><code>llama-cuda</code> container, <code>llm-network</code> only (no host port)</td>
+<td><code>scream-q4e</code> container, <code>llm-network</code> only (metrics tailnet-only <code>:8081</code>)</td>
 </tr>
 <tr>
 <td>llama.cpp inference (utility)</td>
@@ -2196,9 +2234,17 @@ are marked.</p>
 <ul>
 <li><strong>nixx</strong> — nginx config <code>nixx.conf</code> still present on gatekeeper (proxies
   <code>100.64.0.2:8000/8001</code>); no backend running on pyrite (verified dead
-  2026-11-20).</li>
+  2026-11-20 and again 2026-12-06 — nothing listens on pyrite:8000/8001).
+  Public DNS still resolves nixx.perdrizet.org → gatekeeper; HTTPS answers
+  301 → <code>/app/</code>, which then has no upstream.</li>
+<li><strong>site-staging.perdrizet.org</strong> — nginx vhost present, but <strong>no public DNS A
+  record</strong> (dig verified 2026-12-06): the name only resolves via hosts entries
+  / inside DNS that carries it. The tailnet listener <code>100.64.0.1:8008</code> serves
+  the staging static root (403 anonymous). See <a href="web-apps/">web-apps</a>.</li>
 <li><strong>code.perdrizet.org</strong> — vhost present on gatekeeper nginx proxying
-  <code>100.64.0.2:47301</code> (legacy OpenVSCode path); nothing listens on pyrite:47301.</li>
+  <code>100.64.0.2:47301</code> (legacy OpenVSCode path); nothing listens on pyrite:47301
+  (verified 2026-12-06). The vhost's <code>auth_basic "VS Code - pyrite"</code> answers
+  401 to anonymous requests; past auth it would 502.</li>
 <li><strong>LogKeep staging</strong> — <code>staging.perdrizet.org</code> auth-gates (401) to upstream
   <code>logkeep_staging</code> (<code>100.64.0.1:8003</code>), but <code>logkeep-staging</code> +
   <code>logkeep-postgres-staging</code> containers are <strong>exited since ~2026-10-30</strong>; the

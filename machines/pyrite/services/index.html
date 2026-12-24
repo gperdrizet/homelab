@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -46,7 +46,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -273,6 +273,8 @@
       
         
       
+        
+      
     
     
     
@@ -365,6 +367,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../services/searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2018,6 +2048,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#searxng-web-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SearXNG (web search)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#access-and-ingress-model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2192,6 +2233,13 @@ batch job - production is stopped for the duration.</p>
 <p>Availability note:
 - JupyterLab binds to pyrite's tailnet IP (<code>100.64.0.2</code>), so it is unavailable
     if Tailscale is down on pyrite.</p>
+<h2 id="searxng-web-search">SearXNG (web search)<a class="headerlink" href="#searxng-web-search" title="Permanent link">&para;</a></h2>
+<p>Self-hosted SearXNG backing the OpenClaw <code>web_search</code> tool (replaces the
+IP-blocked DuckDuckGo plugin; deployed 2026-12-06). Tailnet + loopback only
+(<code>127.0.0.1:8888</code>, <code>100.64.0.2:8888</code>), no public ingress.</p>
+<p>Operational references:
+- Compose source: <code>/home/siderealyear/searxng/</code> (local-only, not a git repo)
+- Details: <a href="../../../services/searxng/">services/searxng.md</a></p>
 <h2 id="access-and-ingress-model">Access and ingress model<a class="headerlink" href="#access-and-ingress-model" title="Permanent link">&para;</a></h2>
 <ul>
 <li>pyrite services are consumed privately over tailnet by gatekeeper.</li>

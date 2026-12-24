@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -277,6 +277,8 @@
       
         
       
+        
+      
     
     
     
@@ -369,6 +371,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../services/searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2132,8 +2162,9 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.</p>
 </ul>
 <h2 id="role">Role<a class="headerlink" href="#role" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Primary inference host: llama.cpp container + <strong>LiteLLM router</strong> on <code>:8502</code>
-  → <a href="../../services/inference/">inference service page</a></li>
+<li>Primary inference host: <strong>Scream/Strata (q4e)</strong> engine container +
+  <strong>LiteLLM router</strong> on <code>:8502</code> (the llama.cpp <code>llama-cuda</code> container was
+  sunset 2026-12-23 — stopped artifact) → <a href="../../services/inference/">inference service page</a></li>
 <li>Multi-tenant PostgreSQL — <a href="../../services/postgres/">postgres</a></li>
 <li>JupyterLab — <a href="../../services/jupyterlab/">jupyterlab</a></li>
 <li>Exporters for the central monitoring stack (node, cadvisor, dcgm, smartctl,
@@ -2148,8 +2179,9 @@ in the home office. Audited live 2026-11-18; headless since 2026-12.</p>
 <li>Tailscale is the canonical private path; public ingress terminates on
   gatekeeper and proxies to <code>100.64.0.2</code>.</li>
 <li>Most service containers deliberately bind <code>100.64.0.2</code> (tailnet-only).
-  LiteLLM binds <code>0.0.0.0:8502</code> on purpose (LAN + tailnet); the main llama-cuda
-  container publishes <strong>no</strong> host port.</li>
+  LiteLLM binds <code>0.0.0.0:8502</code> on purpose (LAN + tailnet); the active engine
+  container (<code>scream-q4e</code>) publishes <strong>no</strong> inference host port — only its
+  metrics endpoint, tailnet-only on <code>100.64.0.2:8081</code>.</li>
 </ul>
 <h2 id="operational-notes">Operational notes<a class="headerlink" href="#operational-notes" title="Permanent link">&para;</a></h2>
 <ul>

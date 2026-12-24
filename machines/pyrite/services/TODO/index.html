@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -46,7 +46,7 @@
       
     
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -273,6 +273,8 @@
       
         
       
+        
+      
     
     
     
@@ -365,6 +367,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../services/searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2029,14 +2059,6 @@ by the llama-cuda/LiteLLM migration. Verify before working.</p>
 <p>[ ] Validate hardware acceleration path for thumbnails/transcoding</p>
 </li>
 <li>
-<p>[ ] Vaultwarden</p>
-</li>
-<li>[ ] Decide host location: pyrite vs existing gatekeeper deployment</li>
-<li>[ ] If pyrite-hosted, add nginx reverse proxy route via gatekeeper</li>
-<li>
-<p>[ ] Configure admin token handling and backup/restore test</p>
-</li>
-<li>
 <p>[ ] GitHub alternative</p>
 </li>
 <li>[ ] Choose platform: Forgejo or Gitea</li>
@@ -2071,7 +2093,7 @@ by the llama-cuda/LiteLLM migration. Verify before working.</p>
 <p>[ ] Auth and security baseline</p>
 </li>
 <li>[ ] MFA policy and admin account hardening</li>
-<li>[ ] Secret placement in Vaultwarden and .env template updates</li>
+<li>[ ] Secret placement policy (no central store today; .env template discipline)</li>
 <li>
 <p>[ ] Rate limiting and security headers for public endpoints</p>
 </li>
@@ -2084,9 +2106,11 @@ by the llama-cuda/LiteLLM migration. Verify before working.</p>
 </ul>
 <h2 id="existing-pyrite-core-services-for-context">Existing pyrite core services (for context)<a class="headerlink" href="#existing-pyrite-core-services-for-context" title="Permanent link">&para;</a></h2>
 <ul>
-<li>llama.cpp (8502)</li>
-<li>PostgreSQL (5432)</li>
-<li>nixx (8000)</li>
+<li>llama.cpp router (8502) + litellm (8502/8505) — see services/inference.md</li>
+<li>PostgreSQL (5432) + pgAdmin (8088)</li>
+<li>JupyterLab (47302)</li>
+<li>SearXNG (8888, loopback + tailnet) — see services/searxng.md</li>
+<li>Jobsearch dashboard (8790), Jobapp VNC (6080)</li>
 </ul>
 
 

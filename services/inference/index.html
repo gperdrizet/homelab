@@ -16,14 +16,14 @@
         <link rel="prev" href="../promptly-api/">
       
       
-        <link rel="next" href="../postgres/">
+        <link rel="next" href="../searxng/">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -279,6 +279,8 @@
       
         
       
+        
+      
     
     
     
@@ -445,10 +447,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#llamacpp-pyrite-main-inference" class="md-nav__link">
+  <a href="#screamstrata-pyrite-active-engine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        llama.cpp — pyrite (main inference)
+        Scream/Strata — pyrite (active engine)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamacpp-pyrite-sunset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        llama.cpp — pyrite (SUNSET)
       
     </span>
   </a>
@@ -470,6 +483,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2071,10 +2112,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#llamacpp-pyrite-main-inference" class="md-nav__link">
+  <a href="#screamstrata-pyrite-active-engine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        llama.cpp — pyrite (main inference)
+        Scream/Strata — pyrite (active engine)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llamacpp-pyrite-sunset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        llama.cpp — pyrite (SUNSET)
       
     </span>
   </a>
@@ -2113,7 +2165,11 @@
 
 
 <h1 id="llm-inference-stack">LLM inference stack<a class="headerlink" href="#llm-inference-stack" title="Permanent link">&para;</a></h1>
-<p>Two llama.cpp servers behind one LiteLLM router. Verified live 2026-11-18.</p>
+<p>One LiteLLM router on pyrite fronts two engines: the <strong>Scream/Strata (q4e)</strong>
+engine on pyrite's two P100s (active, since 2026-12-23) and the llama.cpp
+server on ethics-gradient (utility/embeddings). The pyrite llama.cpp server
+(<code>llama-cuda</code>) is <strong>sunset</strong> — kept as a stopped artifact, no longer running or
+monitored. Verified live 2026-12-23.</p>
 <h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
 <pre><code>promptlyapi.com ─▶ gatekeeper nginx ─▶ model-gateway-api (:8503)
                                           │ tailnet
@@ -2122,9 +2178,15 @@
                               │                        │
               docker llm-network                   LAN 10.1.10.51
                               ▼                        ▼
-                 llama-cuda (pyrite)         llama-cuda (ethics-gradient)
-                  :8080 (bridge only)          :8080 (host)
+         scream-q4e (pyrite, ACTIVE)        llama-cuda (ethics-gradient)
+           Strata/q4e :8080 (bridge)           :8080 (host)
+           [llama-cuda: SUNSET, stopped]
 </code></pre>
+<p>The two P100s on pyrite are held exclusively by whichever engine is active.
+As of 2026-12-23 that is <code>scream-q4e</code> (Strata serving the q4e engine); the
+<code>llama-cuda</code> container is stopped and stays that way unless the engine is
+flipped back (see the <strong>Scream/Strata — pyrite</strong> and <strong>llama.cpp — pyrite
+(SUNSET)</strong> sections below).</p>
 <h2 id="litellm-router-pyrite">LiteLLM router (pyrite)<a class="headerlink" href="#litellm-router-pyrite" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Container:</strong> <code>litellm-router</code> (<code>ghcr.io/berriai/litellm:main-latest</code>)</li>
@@ -2137,46 +2199,105 @@
 <tr>
 <th>Model name</th>
 <th>Upstream</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Qwen3.8-27B</td>
-<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
-</tr>
-<tr>
-<td>Qwen3.8-Flash-Next</td>
-<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
-</tr>
-<tr>
-<td>Qwen3-Coder-Next</td>
-<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
+<td>Qwen4-35B-A3B</td>
+<td><code>http://scream-q4e:8080/v1</code> (pyrite, Strata/q4e)</td>
+<td><strong>active</strong></td>
 </tr>
 <tr>
 <td>Qwen3.5-4B</td>
 <td><code>http://10.1.10.51:8080/v1</code> (ethics-gradient, LAN)</td>
+<td>active</td>
 </tr>
 <tr>
 <td>BGE-M3 (embeddings)</td>
 <td><code>http://10.1.10.51:8080/v1</code> (ethics-gradient, LAN)</td>
+<td>active</td>
+</tr>
+<tr>
+<td>Qwen3.8-27B</td>
+<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
+<td><strong>sunset</strong> — route inert, container stopped</td>
+</tr>
+<tr>
+<td>Dark-Qwen3.8-27B</td>
+<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
+<td><strong>sunset</strong> — route inert, container stopped</td>
+</tr>
+<tr>
+<td>Qwen3.8-Flash-Next</td>
+<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
+<td><strong>sunset</strong> — route inert, container stopped</td>
+</tr>
+<tr>
+<td>Qwen3-Coder-Next</td>
+<td><code>http://llama-cuda:8080/v1</code> (pyrite)</td>
+<td><strong>sunset</strong> — route inert, container stopped</td>
 </tr>
 </tbody>
 </table>
 <p>Remote upstreams route over the <strong>LAN</strong>, not the tailnet (owner decision
 2026-12-01). <code>10.1.10.51</code> is ethics-gradient's current DHCP lease — pin a
 router reservation so the address is permanent.</p>
-<h2 id="llamacpp-pyrite-main-inference">llama.cpp — pyrite (main inference)<a class="headerlink" href="#llamacpp-pyrite-main-inference" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Sunset llama.cpp routes are kept, not removed</p>
+<p>The four <code>llama-cuda</code> routes remain in <code>/opt/litellm/config.json</code> as
+artifacts (owner decision 2026-12-23: keep the artifacts, don't run them).
+They are <strong>inert</strong> — <code>llama-cuda</code> is stopped, so any request to one of those
+model names fails at connection time rather than serving. They are left in
+place deliberately; removing them is a separate routing change if ever
+wanted. The <code>openclaw.json</code> model catalog still lists these names.</p>
+</div>
+<h2 id="screamstrata-pyrite-active-engine">Scream/Strata — pyrite (active engine)<a class="headerlink" href="#screamstrata-pyrite-active-engine" title="Permanent link">&para;</a></h2>
+<p>The active inference engine on pyrite since 2026-12-23: the <strong>q4e</strong> engine
+served by <strong>Strata</strong> (the Scream-P100 serving layer), running Qwen4-35B-A3B.</p>
 <ul>
-<li><strong>Container:</strong> <code>llama-cuda</code> (<code>ghcr.io/ggml-org/llama.cpp:server-cuda</code>)</li>
-<li><strong>Network:</strong> <code>llm-network</code> bridge; <strong>no published host port</strong> — reached only
-  via LiteLLM</li>
-<li><strong>Launch:</strong> <code>--models-preset /config/presets.ini --models-max 1</code> — no
-  <code>--metrics</code>; by design, inference is monitored at the LiteLLM router level
-  (<a href="../monitoring/">monitoring</a>)</li>
+<li><strong>Container:</strong> <code>scream-q4e</code> (image <code>scream-q4e:a12ca01</code>, pinned commit
+  <code>a12ca01</code>; Strata pinned <code>c62d5e3</code>)</li>
+<li><strong>Network:</strong> <code>llm-network</code> bridge; LiteLLM reaches it as
+  <code>http://scream-q4e:8080/v1</code></li>
+<li><strong>Metrics:</strong> Strata serves <code>/metrics/prometheus</code> (llama.cpp-compatible
+  <code>llamacpp:*</code> names plus <code>strata:*</code> — MTP draft accept rate, <code>model_loaded</code>,
+  <code>requests_total</code>). Published <strong>tailnet-only</strong> as <code>100.64.0.2:8081</code> →
+  container <code>:8080</code> (same policy as the LiteLLM metrics port: no auth, never
+  <code>0.0.0.0</code>). Scraped by the central Prometheus job <code>scream-q4e</code>
+  (<a href="../monitoring/">monitoring</a>).</li>
+<li><strong>Model:</strong> <code>/mnt/fast_scratch/llama-models/UD-Q4_K_XL</code> (Qwen4-35B-A3B
+  UD-Q4_K_XL, sharded), read-only mount</li>
+<li><strong>Config / logs:</strong> profile <code>/opt/scream/data/profile.json</code>, logs
+  <code>/opt/scream/data/logs/q4e.log</code></li>
+<li><strong>GPU:</strong> 2× Tesla P100 16 GB (exclusive — holds ~31 GB of the 32 GB total)</li>
+<li><strong>Repo:</strong> <a href="https://github.com/gperdrizet/llama.cpp-server">gperdrizet/llama.cpp-server</a>
+  (ansible deploy via <code>playbooks/deploy_llm_stack.yml</code>, single source of truth).
+  Engine switch is <code>inference_engine: scream</code> in
+  <code>inventory/host_vars/pyrite.yml</code>; the manual cutover SOP is §9 of
+  <code>tests/scream-q4e-trial/DEPLOY.md</code> in that repo.</li>
+</ul>
+<h2 id="llamacpp-pyrite-sunset">llama.cpp — pyrite (SUNSET)<a class="headerlink" href="#llamacpp-pyrite-sunset" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Sunset 2026-12-23</p>
+<p><code>llama-cuda</code> on pyrite is retired. The container is <strong>stopped</strong> and stays
+stopped (owner decision: keep the artifact, don't run it). It is no longer
+monitored, no longer the active engine, and the four LiteLLM routes that
+pointed at it are inert (see the routing table above). The ansible stack
+keeps the container definition so it can be revived by flipping
+<code>inference_engine</code> back to <code>llama</code> and re-running the playbook — but that
+would contend with <code>scream-q4e</code> for the same two P100s, so the two engines
+remain mutually exclusive.</p>
+</div>
+<ul>
+<li><strong>Container:</strong> <code>llama-cuda</code> (<code>ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.0</code>)
+  — <strong>stopped</strong>, kept as an artifact</li>
+<li><strong>Network:</strong> <code>llm-network</code> bridge; no published host port</li>
+<li><strong>Was:</strong> <code>--models-preset /config/presets.ini --models-max 1</code>, no <code>--metrics</code>
+  (monitored at the LiteLLM router level by design)</li>
 <li><strong>Config:</strong> <code>/opt/llama/config</code> (presets.ini)</li>
 <li><strong>Models:</strong> <code>/mnt/fast_scratch/llama-models</code></li>
-<li><strong>GPU:</strong> 2× Tesla P100 16 GB</li>
-<li><strong>Repo:</strong> <a href="https://github.com/gperdrizet/llama.cpp-server">gperdrizet/llama.cpp-server</a> (ansible deploy, single source of truth)</li>
+<li><strong>Repo:</strong> <a href="https://github.com/gperdrizet/llama.cpp-server">gperdrizet/llama.cpp-server</a></li>
 </ul>
 <h2 id="llamacpp-ethics-gradient-utilityembeddings">llama.cpp — ethics-gradient (utility/embeddings)<a class="headerlink" href="#llamacpp-ethics-gradient-utilityembeddings" title="Permanent link">&para;</a></h2>
 <ul>

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -279,6 +279,8 @@
       
         
       
+        
+      
     
     
     
@@ -371,6 +373,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -2162,6 +2192,19 @@ container inventory on both hosts). Updated 2026-11-19 evening after the
 centralization pass. Re-verified 2026-11-20: scrape jobs/targets still match
 this page; the dashboard table below reflects the LogKeep merge and the new
 "Gatekeeper: system resources" dashboard.</p>
+<div class="admonition warning">
+<p class="admonition-title">2026-12-06 re-audit: Prometheus had been down ~22 h unalerted</p>
+<p>Found <code>monitoring-prometheus</code> cleanly stopped (exit 0) since
+2026-12-05 20:43 UTC — a manual/compose stop whose <code>unless-stopped</code> policy
+persisted through the 2026-12-06 host reboot. Started it; <strong>28/28 targets
+up</strong> afterward. On the same pass, ethics-gradient <code>obs-cadvisor</code> was found
+exited since the Dec 4 reboot (<code>exit 128</code>, no auto-restart) and was
+started. Structural gap: <strong>nothing watches Prometheus itself</strong> — when it
+is down, no alerts fire and Grafana panels silently go flat. An external
+watchdog (e.g. blackbox <code>InstanceUp</code> from a second plane, or a cron
+<code>curl :9090/-/healthy</code> + Alertmanager push from the host) is the obvious
+fix; not yet built.</p>
+</div>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <p><strong>Single plane — gatekeeper</strong> (compose:
 <a href="../../machines/gatekeeper/docker-compose.monitoring.yml">docker-compose.monitoring.yml</a>,
@@ -2180,7 +2223,7 @@ is authoritative; edit repo → scp → <code>curl -X POST :9090/-/reload</code>
 <tr>
 <td>Prometheus (30 d retention)</td>
 <td><code>127.0.0.1:9090</code></td>
-<td>15 s scrape; <code>--web.enable-lifecycle</code> on</td>
+<td>15 s scrape (60 s on blackbox probe + nginx jobs since 2026-12-19); <code>--web.enable-lifecycle</code> on</td>
 </tr>
 <tr>
 <td>Grafana</td>
@@ -2253,6 +2296,11 @@ scraped centrally; its dashboard migrated to the central Grafana as
 <td><strong>all Promptly inference</strong>: per-model requests, tokens in/out, TTFT, latency, failures</td>
 </tr>
 <tr>
+<td><strong>scream-q4e</strong></td>
+<td><code>100.64.0.2:8081</code> (<code>/metrics/prometheus</code>)</td>
+<td><strong>Scream/Strata engine internals</strong> (added 2026-12-23): <code>llamacpp:*</code> throughput/queue names + <code>strata:model_loaded</code>, <code>strata:requests_total</code>, MTP <code>drafts_accepted/offered_total</code>. Tailnet-only publish of the container's <code>:8080</code></td>
+</tr>
+<tr>
 <td><strong>node-exporter-lan</strong></td>
 <td><code>100.64.0.2:9100</code>, <code>100.64.0.5:9100</code></td>
 <td>pyrite + ethics host CPU/RAM, per-device disk I/O, filesystem capacity, mdadm (RAID) counters, bcache (pyrite, <code>--collector.bcache</code>)</td>
@@ -2286,15 +2334,25 @@ scraped centrally; its dashboard migrated to the central Grafana as
 </table>
 <p>Policy: inference is monitored <strong>at the gateway</strong> (the LiteLLM router) — no
 per-node llama.cpp scrapers or proxies. The ethics model server gets a TCP
-liveness probe only.</p>
+liveness probe only. The one engine-level addition is <code>scream-q4e</code> (2026-12-23):
+Strata's own metrics endpoint, published tailnet-only, covering engine internals
+the router can't see (model loaded, MTP draft acceptance, queue depth).</p>
+<p>Traffic-noise pass (2026-12-19): blackbox probe + nginx exporter jobs moved to
+<code>scrape_interval: 60s</code> and the blackbox HTTP modules set <code>no_follow_redirects:
+true</code> (<code>http_2xx</code> now accepts 3xx at the root hop) — the 15 s probes were
+following redirect chains and generating ~80 k internal requests/day, most of
+what the Gatekeeper traffic dashboard counted. The traffic dashboard's nginx
+panels exclude the monitoring sources (<code>remote_addr!~"172.22.0.4|172.22.0.5"</code>)
+so they show user traffic only.</p>
 <h2 id="alerts-alert-rulesyml">Alerts (alert-rules.yml)<a class="headerlink" href="#alerts-alert-rulesyml" title="Permanent link">&para;</a></h2>
 <p>Live groups: <code>logkeep_alerts</code> (app down, CPU/RAM/disk thresholds, pg
 connections), <code>container_health_alerts</code> (<strong>gatekeeper names only</strong>:
 logkeep/bench/headplane), <code>postgresql_alerts</code> (down/connections),
 <code>ssl_certificate_alerts</code> (expiry + probe failures), <code>traffic_alerts</code>,
-<code>pyrite_storage_alerts</code> (added 2026-11-19, deliberately minimal), and
+<code>pyrite_storage_alerts</code> (added 2026-11-19, deliberately minimal),
 <code>rasdaemon_alerts</code> (added 2026-12-02 — pyrite MCE/EDAC hardware errors via
-rasdaemon → node_exporter textfile):</p>
+rasdaemon → node_exporter textfile), and <code>inference_alerts</code> (added 2026-12-23
+— the Promptly inference path + pyrite GPU temps):</p>
 <table>
 <thead>
 <tr>
@@ -2305,6 +2363,30 @@ rasdaemon → node_exporter textfile):</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>InferenceRouterDown</code></td>
+<td>critical</td>
+<td><code>up{job="litellm-router"} == 0</code> — the Promptly front door is unreachable</td>
+<td>2 m</td>
+</tr>
+<tr>
+<td><code>ScreamEngineDown</code></td>
+<td>critical</td>
+<td><code>up{job="scream-q4e"} == 0</code> — the Strata/q4e engine metrics endpoint is gone</td>
+<td>3 m</td>
+</tr>
+<tr>
+<td><code>ScreamModelUnloaded</code></td>
+<td>warning</td>
+<td><code>strata:model_loaded == 0</code> — engine up but model not loaded (cold load is ~3 min, so 5 m means failed/stuck load)</td>
+<td>5 m</td>
+</tr>
+<tr>
+<td><code>PyriteGPUTempHigh</code></td>
+<td>warning</td>
+<td><code>DCGM_FI_DEV_GPU_TEMP_CELSIUS &gt; 85</code> — P100s throttle near 83–92 °C</td>
+<td>10 m</td>
+</tr>
 <tr>
 <td><code>StorageVolumeNearlyFull</code></td>
 <td>warning</td>
@@ -2364,8 +2446,10 @@ rasdaemon → node_exporter textfile):</p>
 <p>Anti-spam by design: only hard failure / almost-full conditions, long <code>for</code>
 windows on slow-moving metrics, and the alertmanager repeat intervals
 (warning 12 h, critical 4 h). No resync-progress, per-attribute SMART, or
-I/O-rate alerts. <strong>Still nothing</strong> fires for promptly inference, GPU temps,
-ethics host, or backup freshness — those metrics exist, the rules don't.</p>
+I/O-rate alerts. The 2026-12-23 <code>inference_alerts</code> group closes the
+"nothing fires for promptly inference / GPU temps" gap (router down, engine
+down, model unloaded, GPU over-temp). Still no rules for: ethics host down,
+backup freshness — those metrics exist, the rules don't.</p>
 <p>Note: the pre-existing generic <code>LowDiskSpace</code>/<code>CriticalDiskSpace</code> rules cover
 <code>/</code> on every node-exporter host; they have been <strong>firing on pyrite (root ~93 %
 full) and ethics-gradient</strong> since before this change.</p>
@@ -2400,6 +2484,11 @@ full) and ethics-gradient</strong> since before this change.</p>
 <td>5 SQL panels (gateway usage DB) + 4 <strong>live</strong> litellm panels: requests/h, tokens/h, avg TTFT, failures (all by model)</td>
 </tr>
 <tr>
+<td><strong>Scream engine (q4e)</strong> (uid <code>scream-q4e-engine</code>)</td>
+<td><a href="../../machines/gatekeeper/configs/monitoring/grafana-dashboards/scream-q4e-engine.json">repo</a></td>
+<td>added 2026-12-23. 8 panels off the <code>scream-q4e</code> scrape: model-loaded / decode tok/s / MTP draft-acceptance / requests-in-flight stats, throughput (decode + prompt read + cache hit), MTP acceptance over time, request rate + queue, GPU temp context. Every query pinned to <code>job="scream-q4e"</code> (or <code>dcgm-gpu-pyrite</code> for the temp panel)</td>
+</tr>
+<tr>
 <td><strong>PostgreSQL: main database (pyrite)</strong></td>
 <td><a href="../../machines/gatekeeper/configs/monitoring/grafana-dashboards/postgres-main-overview.json">repo</a></td>
 <td>migrated from the removed pyrite-local Grafana; every query pinned to <code>job="pyrite-postgres-exporter"</code></td>
@@ -2428,7 +2517,7 @@ don't chase it.</p>
 <tbody>
 <tr>
 <td><strong>Alert rules</strong></td>
-<td>Storage alerts live (2026-11-19), rasdaemon/memory-error alerts live (2026-12-02), see above. Still no rules for: inference alive/TTFT/failure rate, GPU temp, ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the <code>user: root</code> fix, 2026-11-19.</td>
+<td>Storage alerts live (2026-11-19), rasdaemon/memory-error alerts live (2026-12-02), inference + GPU-temp alerts live (2026-12-23), see above. Still no rules for: ethics host down, backup freshness. (Root disk on pyrite/ethics IS covered — and firing, now actually delivered: SMTP credential fixed 2026-11-19.) SMART was actually broken until the <code>user: root</code> fix, 2026-11-19.</td>
 </tr>
 <tr>
 <td><strong>Logs beyond gatekeeper</strong></td>

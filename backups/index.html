@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -277,6 +277,8 @@
       
         
       
+        
+      
     
     
     
@@ -369,6 +371,34 @@
     
   
     LLM inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../services/searxng/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SearXNG (web search)
   
 
     
@@ -1958,10 +1988,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#tool-restic" class="md-nav__link">
+  <a href="#what-is-actually-running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tool: restic
+        What is actually running
       
     </span>
   </a>
@@ -1969,10 +1999,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-targets" class="md-nav__link">
+  <a href="#targets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup targets
+        Targets
       
     </span>
   </a>
@@ -1980,71 +2010,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-actually-running-verified-2026-11-19" class="md-nav__link">
+  <a href="#gaps-explicit-current" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is actually running (verified 2026-11-19)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#sources" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sources
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Sources">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#gatekeeper" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        gatekeeper
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pyrite" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        pyrite
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#restic-quickstart-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        restic quickstart (reference)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#scripts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scripts
+        Gaps (explicit, current)
       
     </span>
   </a>
@@ -2072,27 +2041,17 @@
 
 
 <h1 id="backups">Backups<a class="headerlink" href="#backups" title="Permanent link">&para;</a></h1>
-<p>Backup strategy for all homelab machines and data.</p>
-<hr />
-<h2 id="tool-restic">Tool: restic<a class="headerlink" href="#tool-restic" title="Permanent link">&para;</a></h2>
-<p><a href="https://restic.net/">restic</a> handles all backups: deduplication, encryption at rest,
-multiple backend support. One tool, consistent workflow across all sources.</p>
-<hr />
-<h2 id="backup-targets">Backup targets<a class="headerlink" href="#backup-targets" title="Permanent link">&para;</a></h2>
-<p><strong>Primary target:</strong> the 15 TB local RAID array on pyrite (<code>/mnt/arkk</code>)<br />
-<strong>Offsite target (interim):</strong> GitHub — every code/config repo is pushed to
-<code>gperdrizet/*</code> on GitHub, so repo-class data has an offsite copy (owner
-agreement 2026-12-01). Research still open for non-repo data (Backblaze B2,
-Wasabi S3, or similar).</p>
-<div class="admonition warning">
-<p class="admonition-title">Backup topology changed</p>
-<p>With the array now local to pyrite, backups of <strong>pyrite host data</strong> no
-longer have an independent target — a disk/fire event on pyrite takes both.
-Offsite (restic → B2/Wasabi) remains the priority gap for non-repo data.
-Repo-class data is covered by GitHub. Backups of gatekeeper databases over
-the network still work as documented.</p>
+<p>Backup <strong>current state</strong> for all homelab machines and data, re-verified
+<strong>2026-12-06</strong>.</p>
+<div class="admonition important">
+<p class="admonition-title">No unified backup tool</p>
+<p>There is no restic anywhere in the fleet (verified 2026-12-06: no <code>restic</code>
+binary on pyrite; never installed on the other hosts either). Earlier
+versions of this page described a restic design that was never implemented
+— it has been removed. Real coverage today is a handful of <code>pg_dump</code> cron
+jobs and nothing else.</p>
 </div>
-<h2 id="what-is-actually-running-verified-2026-11-19">What is actually running (verified 2026-11-19)<a class="headerlink" href="#what-is-actually-running-verified-2026-11-19" title="Permanent link">&para;</a></h2>
+<h2 id="what-is-actually-running">What is actually running<a class="headerlink" href="#what-is-actually-running" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2105,7 +2064,7 @@ the network still work as documented.</p>
 <tr>
 <td><code>0 2 * * * /srv/backups/backup-databases.sh</code></td>
 <td>gatekeeper cron</td>
-<td><code>docker exec … pg_dump | gzip</code> for <strong>logkeep + logkeep_staging</strong> DBs; ~313 daily dumps retained on gatekeeper itself, no offsite copy, bench/feedback/bug-hunter DBs <strong>not</strong> covered</td>
+<td><code>docker exec … pg_dump \| gzip</code> for <strong>logkeep + logkeep_staging</strong> DBs; daily dumps retained on gatekeeper itself, no offsite copy, bench/feedback/bug-hunter DBs <strong>not</strong> covered</td>
 </tr>
 <tr>
 <td><code>0 3 * * * /srv/infra/scripts/backup-healthcheck.sh</code></td>
@@ -2115,7 +2074,7 @@ the network still work as documented.</p>
 <tr>
 <td><code>0 3 * * * /opt/postgreSQL-server/scripts/backup.sh</code></td>
 <td>pyrite cron</td>
-<td><code>pg_dumpall \| gzip</code> of the multi-tenant postgres DB (30-day retention) → <code>/mnt/arkk/postgreSQL-server/backups/</code>; log at <code>/mnt/arkk/postgreSQL-server/backups/backup.log</code>. <strong>No restic and no other cron backups on pyrite</strong> — host data + 15 TB array otherwise have zero backups</td>
+<td><code>pg_dumpall \| gzip</code> of the multi-tenant postgres DB (30-day retention) → <code>/mnt/arkk/postgreSQL-server/backups/</code>; log at <code>/mnt/arkk/postgreSQL-server/backups/backup.log</code>. Fresh dumps confirmed 2026-12-05 and 2026-12-06</td>
 </tr>
 <tr>
 <td>—</td>
@@ -2124,81 +2083,33 @@ the network still work as documented.</p>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
-<h3 id="gatekeeper">gatekeeper<a class="headerlink" href="#gatekeeper" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Data</th>
-<th>Method</th>
-<th>Frequency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PostgreSQL databases (logkeep, bench, etc.)</td>
-<td><code>pg_dump</code> → gzip → rsync to pyrite</td>
-<td>Daily 2 AM (existing cron)</td>
-</tr>
-<tr>
-<td><code>/opt/</code> application data</td>
-<td>restic</td>
-<td>TBD</td>
-</tr>
-<tr>
-<td><code>/srv/infra/data/</code> (Prometheus, Grafana, Loki)</td>
-<td>restic</td>
-<td>TBD</td>
-</tr>
-</tbody>
-</table>
-<p>Existing backup script: <code>/srv/backups/backup-databases.sh</code> (7-day retention, synced to pyrite)</p>
-<h3 id="pyrite">pyrite<a class="headerlink" href="#pyrite" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Data</th>
-<th>Method</th>
-<th>Frequency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>~/Documents</code>, <code>~/Photos</code></td>
-<td>restic → <code>/mnt/arkk</code></td>
-<td>TBD</td>
-</tr>
-<tr>
-<td>Project repos (<code>~/code/</code>)</td>
-<td>git push → GitHub</td>
-<td>covered (offsite = GitHub)</td>
-</tr>
-<tr>
-<td>llama.cpp model weights</td>
-<td>restic → <code>/mnt/arkk</code> (large, infrequent)</td>
-<td>TBD</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="restic-quickstart-reference">restic quickstart (reference)<a class="headerlink" href="#restic-quickstart-reference" title="Permanent link">&para;</a></h2>
-<pre><code class="language-bash"># Initialize a new repo on the pyrite array (run once)
-restic -r /mnt/arkk/backups/pyrite init
-
-# Run a backup
-restic -r /mnt/arkk/backups/pyrite backup ~/Documents ~/Photos
-
-# List snapshots
-restic -r /mnt/arkk/backups/pyrite snapshots
-
-# Restore latest snapshot
-restic -r /mnt/arkk/backups/pyrite restore latest --target /tmp/restore
-</code></pre>
-<p>Passwords for restic repos are stored in Vaultwarden. See <a href="../secrets/">secrets/README.md</a>.</p>
-<hr />
-<h2 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h2>
-<!-- TODO: add restic wrapper scripts here -->
+<p>All three cron entries verified live in <code>crontab -l</code> on 2026-12-06.</p>
+<h2 id="targets">Targets<a class="headerlink" href="#targets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Primary:</strong> the 15 TB local RAID array on pyrite (<code>/mnt/arkk</code>) — which is
+  also the host being backed up for the postgres dumps (same-host copies).</li>
+<li><strong>Offsite (repo-class only):</strong> every code/config repo is pushed to
+  <code>gperdrizet/*</code> on GitHub, so repo-class data has an offsite copy (owner
+  agreement 2026-12-01).</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Backup topology</p>
+<p>With the array now local to pyrite, backups of <strong>pyrite host data</strong> have
+no independent target — a disk/fire event on pyrite takes both.
+Offsite for non-repo data remains the priority gap.</p>
+</div>
+<h2 id="gaps-explicit-current">Gaps (explicit, current)<a class="headerlink" href="#gaps-explicit-current" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>pyrite host data + the 15 TB array</strong>: zero backups (only the postgres
+  dumps land there, not the array itself).</li>
+<li><code>~/Documents</code>, <code>~/Photos</code>, llama.cpp model weights: no backup.</li>
+<li>gatekeeper <code>/opt/</code> app data and <code>/srv/infra/data/</code> (Prometheus, Grafana,
+  Loki): no backup.</li>
+<li>gatekeeper DB dumps: gatekeeper-only retention, no offsite copy.</li>
+<li>ethics-gradient and the-educator (incl. the Minecraft world): nothing.</li>
+<li><code>.env</code> secret files: no off-host copy anywhere — see
+  <a href="../secrets/">secrets/README.md</a>.</li>
+</ul>
 
 
 
